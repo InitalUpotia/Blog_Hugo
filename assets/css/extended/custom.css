@@ -1560,3 +1560,25 @@ body.bg-viewer-open {
     display: none !important;
   }
 }
+
+/* ============================================
+   长公式：允许横向滚动，避免被文章卡片裁切
+   ============================================ */
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.35rem 0;
+}
+
+.katex-display > .katex {
+  min-width: max-content;
+}
+
+@media (max-width: 600px) {
+  .katex-display {
+    padding-bottom: 0.6rem;
+    scrollbar-width: thin;
+  }
+}
