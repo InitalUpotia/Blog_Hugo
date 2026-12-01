@@ -1,7 +1,7 @@
 ---
 date: '2026-12-01T22:21:58+08:00'
 draft: false
-title: 'Luogu Log1'
+title: 'iNITAL 的后 OIer 生活：Luogu Log 1'
 author: 'iNITAL'
 math: true
 tags: ['洛谷','算法','亦或','模拟','哈希','STL','东方project']
