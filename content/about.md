@@ -163,3 +163,6 @@ cover:
 
 ### 2026-11-30：Bug 修复
 - 修复了移动端长公式显示裁切的 Bug。（现在有横向滚动条了）
+
+### 2026-12-01：栏目添加
+- 创建了新专栏：[iNITAL 的后 OIer 生活](https://blog.inital.top/columns/)。
