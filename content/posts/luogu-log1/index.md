@@ -18,13 +18,13 @@ cover:
 
 然后就有了这个奇奇怪怪的系列了。
 
-**[P1175 表达式的转换](https://www.luogu.com.cn/problem/P1175)**
+## [P1175 **表达式的转换**](https://www.luogu.com.cn/problem/P1175)
 
 跟着 AI 学了下解释器相关的东西，想拿个简单的题目开刀，于是就有了这个。
 
 N 年前收藏的题目，也终于是解决了。
 
-**[P8437 伟大的神](https://www.luogu.com.cn/problem/P8437)**
+## [P8437 伟大的神](https://www.luogu.com.cn/problem/P8437)
 
 还是比较考验思维的一道题。如果不看题解只能拿部分分吧。
 
@@ -32,23 +32,23 @@ N 年前收藏的题目，也终于是解决了。
 
 同样是 N 年前收藏的题目。
 
-**[P1496 找筷子](https://www.luogu.com.cn/problem/P1469)**
+## [P1496 找筷子](https://www.luogu.com.cn/problem/P1469)
 
 运用了 $a \oplus b \oplus a = b$ 的特性。
 
 然后直接秒杀。
 
-**[P5514 永夜的报应](https://www.luogu.com.cn/problem/P5514)**
+## [P5514 永夜的报应](https://www.luogu.com.cn/problem/P5514)
 
 代码和 P1496 完全一致，不过使用的是 $a \oplus b \leq a + b （当且仅当 a，b二进制位各不相同时等号成立）$ 的特性。（感谢讨论区的题型，非常开心地轻松刷了两题的 AC）
 
 属于想不到搞半天做不出来，想到了就直接秒杀的题。
 
-**[P1724 东风谷早苗](https://www.luogu.com.cn/problem/P1724)**
+## [P1724 东风谷早苗](https://www.luogu.com.cn/problem/P1724)
 
 秒杀的一题。被标题吸引过来的呢。
 
-**[P2027 BrainFuck](https://www.luogu.com.cn/problem/P2027)**
+## [P2027 BrainFuck](https://www.luogu.com.cn/problem/P2027)
 
 N 年之前收藏的题目，终于给写完了。
 
@@ -62,19 +62,19 @@ N 年之前收藏的题目，终于给写完了。
 
 在 AI 的帮助下，自己瞪眼瞪了半天都蹬不出的 bug 可以直接交给 AI，还是很方便的，比之前好多了。
 
-**[P3370 【模板】字符串哈希](https://www.luogu.com.cn/problem/P3370)**
+## [P3370 【模板】字符串哈希](https://www.luogu.com.cn/problem/P3370)
 
 也是 N 年前收藏的模板。哈希实际上是一个很自然的想法，只要学过进制转换，就算没学过哈希，对于这类东西多少会有点思考呢。
 
 底下几个 Hash Killer 的链接非常有意思，不过以我目前的水平还是没法理解的吧。
 
-**[U461211 字符串 Hash（数据加强）](https://www.luogu.com.cn/problem/U461211)**
+## [U461211 字符串 Hash（数据加强）](https://www.luogu.com.cn/problem/U461211)
 
 数据加强的原理参见[字符串哈希](https://oi-wiki.org/string/hash/)，虽然不是很理解，不过以后记得以奇数为 base，以质数为 mod，使用双精度即可。这样基本上就比较保险了。
 
 虽然是加强数据，但是我只是在 P3370 的基础上优化了下复杂度而已，连双精度都没上，就直接 AC 了。有点以外，本来理应是直接被卡掉的。
 
-**[P1738 洛谷的文件夹](https://www.luogu.com.cn/problem/P1738)**
+## [P1738 洛谷的文件夹](https://www.luogu.com.cn/problem/P1738)
 
 本来还想古法建树，然后习惯性翻了下题解，好家伙不是 STL 模板题嘛？
 
