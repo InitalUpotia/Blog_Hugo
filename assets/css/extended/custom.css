@@ -1582,3 +1582,49 @@ body.bg-viewer-open {
     scrollbar-width: thin;
   }
 }
+
+/* ============================================
+   表格：超宽时横向滚动，避免被文章卡片裁切
+   ============================================ */
+.md-content table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* 让被 block 化的表格保留自然列宽，避免单元格被压扁 */
+.md-content table > thead > tr,
+.md-content table > tbody > tr {
+  table-layout: auto;
+}
+
+/* ============================================
+   Mermaid：毛玻璃容器
+   ============================================ */
+.md-content .mermaid {
+  margin: 1rem 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius);
+  border: 1px solid rgba(128, 128, 128, 0.18);
+  background: rgba(128, 128, 128, 0.06);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+}
+
+/* ============================================
+   Mermaid：小屏保留原始字号并横向滚动
+   ============================================ */
+@media (max-width: 768px) {
+  .md-content .mermaid {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .md-content .mermaid svg {
+    min-width: 640px;
+    max-width: none;
+  }
+}

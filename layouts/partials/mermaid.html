@@ -3,7 +3,13 @@
   var nodes = document.querySelectorAll('.mermaid');
   if (!nodes.length) return;
 
-  var CDN = 'https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.min.js';
+  // 多个镜像依次尝试，避免单一 CDN 在部分网络下不可达时整块图表空白
+  var CDNS = [
+    'https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.min.js',
+    'https://fastly.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.min.js',
+    'https://unpkg.com/mermaid@12.3.0/dist/mermaid.min.js',
+    'https://cdn.jsdmirror.com/npm/mermaid@12.3.0/dist/mermaid.min.js'
+  ];
   var loading = false;
   var rendering = false;
   var pending = false;
@@ -57,6 +63,44 @@
     }
   }
 
+  function showFallback() {
+    // 所有镜像都失败时，至少把源码以代码块形式留在页面上
+    Array.prototype.forEach.call(document.querySelectorAll('.mermaid'), function (el) {
+      if (el.querySelector('svg')) return;
+      var src = el.dataset.source || el.textContent;
+      el.textContent = src;
+      el.style.whiteSpace = 'pre';
+      el.style.overflowX = 'auto';
+      el.classList.add('mermaid-fallback');
+    });
+  }
+
+  function loadFrom(index) {
+    if (index >= CDNS.length) {
+      loading = false;
+      console.error('Mermaid 所有 CDN 均加载失败');
+      showFallback();
+      return;
+    }
+
+    var s = document.createElement('script');
+    s.src = CDNS[index];
+    s.async = true;
+    s.onload = function () {
+      loading = false;
+      if (window.mermaid) {
+        renderAll();
+      } else {
+        loadFrom(index + 1);
+      }
+    };
+    s.onerror = function () {
+      s.remove();
+      loadFrom(index + 1);
+    };
+    document.head.appendChild(s);
+  }
+
   function load() {
     if (window.mermaid) {
       renderAll();
@@ -64,19 +108,7 @@
     }
     if (loading) return;
     loading = true;
-
-    var s = document.createElement('script');
-    s.src = CDN;
-    s.async = true;
-    s.onload = function () {
-      loading = false;
-      renderAll();
-    };
-    s.onerror = function () {
-      loading = false;
-      console.error('Mermaid 加载失败，请检查 CDN 是否可达');
-    };
-    document.head.appendChild(s);
+    loadFrom(0);
   }
 
   load();
