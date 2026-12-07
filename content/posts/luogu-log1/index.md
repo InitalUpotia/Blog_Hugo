@@ -5,6 +5,7 @@ title: 'iNITAL 的后 OIer 生活：Luogu Log 1'
 author: 'iNITAL'
 math: true
 tags: ['洛谷','算法','亦或','模拟','哈希','STL','东方project']
+groups: ["技术", "ACGN"]
 columns: ['iNITAL 的后 OIer 生活']
 cover:
   image: "cover.webp"

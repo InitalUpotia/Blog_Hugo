@@ -5,6 +5,7 @@ title: 'iNITAL 的垃圾站：盘旋回落的纸飞机——Lenovo ThinkPad X200
 author: 'iNITAL'
 columns: ['iNITAL 的垃圾站']
 tags: ['技术','硬件','Windows 平板','ThinkPad']
+groups: ["技术"]
 cover:
     image: "2.webp"
     alt: "A sample cover image"

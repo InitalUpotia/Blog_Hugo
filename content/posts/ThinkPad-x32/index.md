@@ -5,6 +5,7 @@ title: 'iNITAL 的垃圾站：夕阳下的蓝色巨人——IBM ThinkPad X32'
 author: 'iNITAL'
 columns: ['iNITAL 的垃圾站']
 tags: ['技术','硬件','ThinkPad','怀旧','midi','捡漏']
+groups: ["技术", "生活"]
 cover:
     image: "cover.webp"
     alt: "A sample cover image"

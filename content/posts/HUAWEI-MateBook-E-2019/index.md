@@ -4,6 +4,7 @@ draft: false
 title: 'iNITAL 的垃圾站：一切孽缘的伊始——HUAWEI MateBook E 2019（上）'
 author: 'iNITAL'
 tags: ['Windows 平板','Windows on ARM','Linux','技术']
+groups: ["技术"]
 columns: ['iNITAL 的垃圾站']
 cover:
   image: "2022.webp"

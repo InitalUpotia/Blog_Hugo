@@ -1,3 +1,17 @@
+{{- $srcPath := replaceRE `[?#].*$` "" .Destination -}}
+{{- $ext := lower (path.Ext $srcPath) -}}
+{{- $videoTypes := dict ".webm" "video/webm" ".mp4" "video/mp4" ".mkv" "video/x-matroska" -}}
+{{- if in (slice ".webm" ".mp4" ".mkv") $ext -}}
+<figure class="video-figure">
+  <video controls loop muted autoplay playsinline preload="metadata" aria-label="{{ .PlainText }}">
+    <source src="{{ .Destination | safeURL }}" type="{{ index $videoTypes $ext }}">
+    {{ i18n "custom_video_unsupported" }}
+  </video>
+  {{- with .Title }}
+  <figcaption>{{ . }}</figcaption>
+  {{- end }}
+</figure>
+{{- else -}}
 {{- if .Title -}}
 <figure>
   <img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}" loading="lazy" decoding="async">
@@ -5,4 +19,5 @@
 </figure>
 {{- else -}}
 <img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}" loading="lazy" decoding="async">
+{{- end -}}
 {{- end -}}

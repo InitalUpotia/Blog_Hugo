@@ -5,6 +5,7 @@ title: '2026 杭州国际模型展游记'
 author: 'iNITAL'
 # columns: ['iNITAL 的垃圾站 ~']
 tags: ['游记','模型','ACGN']
+groups: ["生活", "ACGN"]
 cover:
     image: "cover.webp"
     alt: "A sample cover image"

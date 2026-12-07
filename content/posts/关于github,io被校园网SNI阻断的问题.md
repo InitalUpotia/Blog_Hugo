@@ -4,6 +4,7 @@ draft: true
 title: '关于 GitHub Pages 被校园网 SNI 阻断的问题'
 author: 'iNITAL'
 tags: ['技术','测试']
+groups: ["技术"]
 ---
 
 今天闲着没事用校园网查看我那个`未麻的部屋`中 AI 发布的情况，然后发现无法访问，然后就又试了下我另一个 GitHub Pages，发现也不行。

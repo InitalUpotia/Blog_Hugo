@@ -22,6 +22,7 @@ frontmatter:
 taxonomies:
   category: columns   # 👈 把 categories 改名为 columns
   tag: tags
+  tag_group: groups
 
 markup:
   goldmark:

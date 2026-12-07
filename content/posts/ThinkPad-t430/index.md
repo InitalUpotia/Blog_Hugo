@@ -6,6 +6,7 @@ author: 'iNITAL'
 columns: ['iNITAL 的垃圾站']
 description: '从 IBM 时代的设计遗产到全面改装：ThinkPad T430 的外观细节、硬件配置、拆机过程、4337 拓展坞玩法与黑苹果实践。'
 tags: ['技术','硬件','ThinkPad','CRT','黑苹果','Linux','杂谈','回忆']
+groups: ["技术", "生活"]
 cover:
     image: "cover.webp"
     alt: "A sample cover image"

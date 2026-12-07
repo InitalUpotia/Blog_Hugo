@@ -4,6 +4,7 @@ draft: false
 title: '不止 initIal：AI 时代的新兴营销号——从山河有声和捭阖哗谈起'
 author: 'iNITAL'
 tags: ['杂谈','互联网现象研究','互联网生存指南','随笔','感想','AI','营销号','调查']
+groups: ["生活", "互联网观察"]
 columns: ['不止 initIal']
 cover:
   image: "cover.webp"

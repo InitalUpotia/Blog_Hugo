@@ -4,6 +4,7 @@ draft: false
 title: 'iNITAL 的垃圾站：过去的想法实现了，然后呢？——HUAWEI MateBook E 2019（中）'
 author: 'iNITAL'
 tags: ['Windows 平板','Linux','技术']
+groups: ["技术"]
 columns: ['iNITAL 的垃圾站']
 cover:
   image: "cover.webp"

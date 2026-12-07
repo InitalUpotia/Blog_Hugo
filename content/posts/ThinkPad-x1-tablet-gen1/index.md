@@ -5,6 +5,7 @@ title: 'iNITAL 的垃圾站：连续翻车——ThinkPad X1 Tablet Gen1'
 author: 'iNITAL'
 columns: ['iNITAL 的垃圾站 ~']
 tags: ['技术','硬件','ThinkPad','Windows 平板']
+groups: ["技术"]
 # cover:
 #     image: "1.webp"
 #     alt: "A sample cover image"

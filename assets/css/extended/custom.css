@@ -1628,3 +1628,89 @@ body.bg-viewer-open {
     max-width: none;
   }
 }
+
+/* ============================================
+   GIF 替代视频：webm / mp4 / mkv
+   ============================================ */
+.post-content video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem auto;
+  background: #000;
+  border-radius: var(--radius);
+}
+
+.post-content p:has(video) {
+  text-indent: 0;
+}
+
+.video-figure {
+  margin: 1.5rem 0;
+}
+
+.video-figure video {
+  margin: 0 auto;
+}
+
+.video-figure figcaption {
+  margin-top: 0.5rem;
+}
+
+/* ============================================
+   标签组：/tags/ 分组和 /groups/ 组页
+   ============================================ */
+.tag-groups {
+  margin: 1.5rem 0;
+}
+
+.tag-group {
+  margin: 1.8rem 0;
+}
+
+.tag-group-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 0.7rem;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.tag-group-title a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.tag-group-title a:hover {
+  color: var(--secondary);
+}
+
+.tag-group-count {
+  color: var(--secondary);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.tag-group .terms-tags {
+  margin: 0;
+}
+
+.tag-group-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.tag-group-label {
+  color: var(--secondary);
+  font-size: 0.9rem;
+}
+
+.tag-group-meta .terms-tags {
+  margin: 0;
+}

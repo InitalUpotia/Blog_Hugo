@@ -5,6 +5,7 @@ title: 'iNITAL 的垃圾站：旧时代的绝唱——Lenovo/IBM ThinkPad X60/61
 author: 'iNITAL'
 columns: ['iNITAL 的垃圾站 ~']
 tags: ['技术','硬件','ThinkPad','回忆']
+groups: ["技术", "生活"]
 # cover:
 #     image: "1.webp"
 #     alt: "A sample cover image"

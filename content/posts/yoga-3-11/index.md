@@ -5,6 +5,7 @@ title: 'iNITAL 的垃圾站：多彩时代，多变形态——Lenovo YOGA 3 11'
 author: 'iNITAL'
 columns: ['iNITAL 的垃圾站']
 tags: ['技术','硬件','Windows 平板']
+groups: ["技术"]
 cover:
     image: "1-2.webp"
     alt: "A sample cover image"

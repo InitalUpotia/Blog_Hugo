@@ -5,6 +5,7 @@ title: 'iNITAL 的垃圾站：全设备 CPU-Z 天梯榜'
 author: 'iNITAL'
 mermaid: true
 tags: ['CPU-Z 天梯榜']
+groups: ["技术"]
 columns: ['iNITAL 的垃圾站']
 # cover:
 #   image: "cover.webp"

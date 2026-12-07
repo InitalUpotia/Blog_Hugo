@@ -1,13 +1,23 @@
-{{- /* 基于 PaperMod taxonomy.html，新增标题右侧的术语数量。主题更新时手动同步。 */ -}}
+{{- /* 基于 PaperMod taxonomy.html：/tags/ 按标签组展示，/groups/ 展示标签组。 */ -}}
 {{- define "main" }}
 
 {{- if .Title }}
+{{- $isGroups := eq .Type "groups" -}}
+{{- $groups := hugo.Data.tag_groups -}}
+{{- $tagTerms := dict -}}
+{{- range $tagName, $term := site.Taxonomies.tags -}}
+  {{- $tagTerms = merge $tagTerms (dict (lower $tagName) $term) -}}
+{{- end -}}
 {{- $termCount := len .Data.Terms.Alphabetical -}}
 {{- $countText := i18n "custom_tags_count" (dict "Count" $termCount) -}}
-{{- if eq .Type "columns" }}{{ $countText = i18n "custom_columns_count" (dict "Count" $termCount) }}{{ end -}}
+{{- $pageTitle := .Title -}}
+{{- if $isGroups -}}
+  {{- $countText = i18n "custom_groups_count" (dict "Count" $termCount) -}}
+  {{- $pageTitle = i18n "custom_groups_title" -}}
+{{- end -}}
 <header class="page-header">
     <h1 class="page-header-title">
-        <span class="page-header-title-main">{{ .Title }}</span>
+        <span class="page-header-title-main">{{ $pageTitle }}</span>
         <span class="page-header-count">{{ $countText }}</span>
     </h1>
     {{- if .Description }}
@@ -16,19 +26,66 @@
     </div>
     {{- end }}
 </header>
-{{- end }}
 
-<ul class="terms-tags">
-    {{- $type := .Type }}
-        {{- range $key, $value := .Data.Terms.Alphabetical }}
-            {{- $name := .Name }}
-            {{- $count := .Count }}
-            {{- with site.GetPage (printf "/%s/%s" $type $name) }}
+{{- $groupedTags := slice -}}
+{{- range $groups -}}
+  {{- range .tags -}}
+    {{- $groupedTags = $groupedTags | append (lower .) -}}
+  {{- end -}}
+{{- end -}}
+
+<div class="tag-groups">
+  {{- range $group := $groups -}}
+    {{- $groupPage := site.GetPage (printf "/groups/%s" $group.name) -}}
+    {{- $hasTerms := false -}}
+    {{- range $tag := $group.tags -}}
+      {{- if index $tagTerms (lower $tag) -}}{{- $hasTerms = true -}}{{- end -}}
+    {{- end -}}
+
+    {{- if and $hasTerms $groupPage -}}
+    <section class="tag-group">
+      <h2 class="tag-group-title">
+        <a href="{{ $groupPage.RelPermalink }}">{{ $groupPage.LinkTitle }}</a>
+        <span class="tag-group-count">{{ i18n "custom_posts_count" (dict "Count" (len $groupPage.Pages)) }}</span>
+      </h2>
+      <ul class="terms-tags">
+        {{- range $tag := $group.tags -}}
+          {{- $term := index $tagTerms (lower $tag) -}}
+          {{- with $term -}}
+          <li>
+            <a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }} <sup><strong><sup>{{ .Count }}</sup></strong></sup></a>
+          </li>
+          {{- end -}}
+        {{- end -}}
+      </ul>
+    </section>
+    {{- end -}}
+  {{- end -}}
+
+  {{- if not $isGroups -}}
+    {{- $hasUngrouped := false -}}
+    {{- range .Data.Terms.Alphabetical -}}
+      {{- if not (in $groupedTags (lower .Name)) -}}{{- $hasUngrouped = true -}}{{- end -}}
+    {{- end -}}
+    {{- if $hasUngrouped -}}
+    <section class="tag-group">
+      <h2 class="tag-group-title">{{ i18n "custom_ungrouped_tags" }}</h2>
+      <ul class="terms-tags">
+        {{- range $key, $value := .Data.Terms.Alphabetical -}}
+          {{- $name := .Name -}}
+          {{- if not (in $groupedTags (lower $name)) -}}
+            {{- $count := .Count -}}
+            {{- with site.GetPage (printf "/tags/%s" $name) -}}
             <li>
-                <a href="{{ .Permalink }}">{{ .LinkTitle }} <sup><strong><sup>{{ $count }}</sup></strong></sup> </a>
+              <a href="{{ .RelPermalink }}">{{ .LinkTitle }} <sup><strong><sup>{{ $count }}</sup></strong></sup></a>
             </li>
-            {{- end }}
-        {{- end }}
-</ul>
-
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      </ul>
+    </section>
+    {{- end -}}
+  {{- end -}}
+</div>
 {{- end }}{{/* end main */ -}}
+{{- end -}}

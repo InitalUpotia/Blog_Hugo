@@ -4,6 +4,7 @@ draft: false
 title: 'C 语言先修课测试游记'
 author: 'iNITAL'
 tags: ['生活','游记']
+groups: ["生活"]
 cover:
     image: "iamge-for-journel-C.jpg"
     alt: "A sample cover image"

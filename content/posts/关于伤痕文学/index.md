@@ -5,6 +5,7 @@ title: '不止 initIal：被模糊的历史，被扭曲的伤痕'
 columns: ['不止 initIal']
 author: 'iNITAL'
 tags: ['杂谈','科普','伤痕文学','特殊十年的历史','历史']
+groups: ["生活", "人文历史"]
 # columns: ['iNITAL 的垃圾站']
 # cover:
 #   image: "cover.webp"

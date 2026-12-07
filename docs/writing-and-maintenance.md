@@ -1,7 +1,7 @@
 # 博客写作与维护手册
 
 > 本文件放在 `docs/` 下，不参与 Hugo 站点构建。
-> 最后核对时间：2026-11-28。
+> 最后核对时间：2026-12-07。
 > 目标：让作者本人和其他 AI 在尽量少的上下文下，快速理解站点结构、写作流程和不可随意改动的部分。
 
 ---
@@ -300,10 +300,16 @@ Page Bundle 内直接写文件名：
 
 `layouts/_default/_markup/render-image.html`
 
-只做两件事：
+图片分支：
 
 - 带 `"标题"` 时输出 `<figure>` + `<figcaption>`
 - 加 `loading="lazy"` 和 `decoding="async"`
+
+视频分支：
+
+- `.webm`、`.mp4`、`.mkv` 会自动渲染成 `<video>`
+- 默认自动播放、循环、静音、带控制条
+- 详见 4.1.1
 
 它**不会**：
 
@@ -314,6 +320,84 @@ Page Bundle 内直接写文件名：
 所以正文图片仍然需要上传前手动压缩，建议单张控制在 300KB 以内。
 
 封面图由 PaperMod 处理，可能生成响应式 `srcset`。
+
+### 4.1.1 GIF 替代视频（webm / mp4 / mkv）
+
+支持两种写法。
+
+**写法一：继续用图片语法**
+
+```markdown
+![](demo.webm "图注")
+```
+
+渲染钩子会识别 `.webm`、`.mp4`、`.mkv`，自动输出：
+
+- `<video>`
+- `controls`
+- `loop`
+- `muted`
+- `autoplay`
+- `playsinline`
+- `preload="metadata"`
+
+适合直接把 GIF 换成循环静音视频。
+
+**写法二：使用 video 短代码**
+
+```markdown
+{{< video src="demo.webm" poster="cover.webp" >}}
+```
+
+或同时提供 WebM / MP4 回退：
+
+```markdown
+{{< video
+  webm="demo.webm"
+  mp4="demo.mp4"
+  poster="cover.webp"
+  autoplay="true"
+  loop="true"
+  muted="true"
+  controls="false"
+  caption="演示动画"
+>}}
+```
+
+可用参数：
+
+| 参数 | 说明 |
+|---|---|
+| `src` | 单个视频地址，自动按扩展名判断类型 |
+| `webm` / `mp4` / `mkv` | 分别添加不同格式的 source |
+| `poster` | 视频封面图 |
+| `autoplay` | `true` 时自动播放 |
+| `loop` | `true` 时循环 |
+| `muted` | `true` 时静音 |
+| `controls` | 默认 `true`，`false` 时隐藏控制条 |
+| `preload` | 默认 `metadata` |
+| `width` / `height` | 可选尺寸 |
+| `caption` | 图注 |
+| `alt` | 无障碍标签 |
+| `class` | 额外 CSS 类 |
+
+注意：
+
+- 浏览器原生支持最好的是 **MP4（H.264/AAC）** 和 **WebM（VP9/Opus）**
+- **MKV 不被大多数浏览器直接支持**，可以放进 source 列表作为回退，但不要只提供 MKV
+- 视频不会被 Hugo 压缩；请上传前用 ffmpeg 等工具转码
+- 自动播放需要 `muted="true"`，否则浏览器通常会拦截
+
+ffmpeg 示例：
+
+```bash
+# GIF → MP4
+ffmpeg -i input.gif -movflags faststart -pix_fmt yuv420p \
+  -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" output.mp4
+
+# GIF → WebM
+ffmpeg -i input.gif -c:v libvpx-vp9 -b:v 0 -crf 32 -an output.webm
+```
 
 ### 4.2 数学公式
 
@@ -411,6 +495,61 @@ Goldmark 的 `unsafe` 没有开启，原始 HTML 默认不渲染。
 - 只用于本篇章节；跨文章仍用普通链接或 `relref`
 
 目标标题没有固定 ID 时，也可以填 Hugo 自动生成的 ID，但以后改标题文字可能失效。
+
+### 4.8 标签组（/tags/ 分组）
+
+当前使用一层标签组，不是无限嵌套：
+
+```text
+组
+└── 标签
+```
+
+文章 front matter：
+
+```yaml
+tags: ["算法", "图论"]
+groups: ["技术"]
+```
+
+配置：
+
+```yaml
+taxonomies:
+  tag: tags
+  tag_group: groups
+```
+
+URL：
+
+```text
+/tags/算法/
+/groups/技术/
+```
+
+展示关系在：
+
+```text
+data/tag_groups.yaml
+```
+
+```yaml
+- name: 技术
+  tags:
+    - 技术
+    - Linux
+    - 算法
+```
+
+注意：
+
+- `data/tag_groups.yaml` 只负责“组里有哪些标签”和 `/tags/` 的展示
+- 文章里的 `groups` 负责“文章属于哪个组”和 `/groups/技术/` 的文章列表
+- 两边要同步，否则会出现“标签在组里，但组页没有文章”或文章有组但标签未归档
+- `/tags/` 顶部计数只统计叶子标签，组名不算标签
+- 组页面文章数来自 `.Pages`
+- 英文译文目前使用中文标签组；翻译标签后要同步考虑英文组名
+- 不要把嵌套对象直接写进 `tags`
 
 ---
 
@@ -568,14 +707,15 @@ Waline path：两边都是 /posts/foo/
 | `content/posts/` | 中文文章与英文译文 |
 | `content/columns/` | 专栏介绍页 |
 | `content/sorted/` | 隐藏排序页父级 |
+| `data/tag_groups.yaml` | 标签组与子标签的展示映射 |
 | `content/about.md`、`about.en.md` | 关于页 |
 | `content/archives.md`、`archives.en.md` | 归档页 |
 | `content/search.md`、`search.en.md` | 搜索页 |
 | `content/guestbook.md`、`guestbook.en.md` | 留言板 |
-| `layouts/list.html` | 列表页、排序、阅读量、分页 |
+| `layouts/list.html` | 列表页、排序、阅读量、分页、组页 |
 | `layouts/_default/single.html` | 文章详情、阅读量、语言切换相关 |
 | `layouts/_default/guestbook.html` | 留言板 Waline |
-| `layouts/taxonomy.html` | 标签总览、数量统计 |
+| `layouts/taxonomy.html` | 标签总览、标签组总览、数量统计 |
 | `layouts/columns/terms.html` | 专栏卡片 |
 | `layouts/partials/header.html` | 导航、语言切换、下拉菜单、背景按钮 |
 | `layouts/partials/waline.html` | 文章评论区 |
@@ -587,6 +727,7 @@ Waline path：两边都是 /posts/foo/
 | `layouts/partials/extend_head.html` | 背景图、KaTeX、head 扩展 |
 | `layouts/partials/extend_footer.html` | 页脚统计、运行时间、Mermaid |
 | `layouts/shortcodes/` | 内联的 Bilibili/网易云短代码 |
+| `layouts/shortcodes/video.html` | webm/mp4/mkv 视频短代码 |
 | `layouts/shortcodes/section-link.html` | 本篇章节引用，文章内平滑滚动 |
 | `layouts/_default/_markup/render-image.html` | 正文图片懒加载和图注 |
 | `i18n/zh.yaml`、`i18n/en.yaml` | 自定义 UI 文案 |

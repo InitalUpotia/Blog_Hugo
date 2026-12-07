@@ -1,0 +1,58 @@
+{{- /* 视频短代码。用法：
+       {{< video src="demo.webm" poster="cover.webp" >}}
+       {{< video webm="demo.webm" mp4="demo.mp4" poster="cover.webp" autoplay="true" loop="true" muted="true" controls="false" >}}
+*/ -}}
+{{- $src := .Get "src" | default (.Get 0) -}}
+{{- $sources := slice -}}
+{{- $types := dict ".webm" "video/webm" ".mp4" "video/mp4" ".mkv" "video/x-matroska" -}}
+
+{{- with $src -}}
+  {{- $clean := replaceRE `[?#].*$` "" . -}}
+  {{- $ext := lower (path.Ext $clean) -}}
+  {{- $type := index $types $ext | default "video/mp4" -}}
+  {{- $sources = $sources | append (dict "url" . "type" $type) -}}
+{{- end -}}
+
+{{- with .Get "webm" -}}
+  {{- $sources = $sources | append (dict "url" . "type" "video/webm") -}}
+{{- end -}}
+{{- with .Get "mp4" -}}
+  {{- $sources = $sources | append (dict "url" . "type" "video/mp4") -}}
+{{- end -}}
+{{- with .Get "mkv" -}}
+  {{- $sources = $sources | append (dict "url" . "type" "video/x-matroska") -}}
+{{- end -}}
+
+{{- if not $sources -}}
+  {{- errorf "video: 缺少 src/webm/mp4 参数（%s）" .Position -}}
+{{- end -}}
+
+{{- $autoplay := eq (lower (printf "%v" (.Get "autoplay"))) "true" -}}
+{{- $loop := eq (lower (printf "%v" (.Get "loop"))) "true" -}}
+{{- $muted := eq (lower (printf "%v" (.Get "muted"))) "true" -}}
+{{- $controls := ne (lower (printf "%v" (.Get "controls"))) "false" -}}
+{{- $preload := .Get "preload" | default "metadata" -}}
+{{- $poster := .Get "poster" -}}
+{{- $caption := .Get "caption" -}}
+{{- $alt := .Get "alt" | default $caption -}}
+{{- $class := .Get "class" -}}
+<figure class="video-figure{{ with $class }} {{ . }}{{ end }}">
+  <video
+    {{- if $controls }} controls{{ end }}
+    {{- if $autoplay }} autoplay{{ end }}
+    {{- if $loop }} loop{{ end }}
+    {{- if $muted }} muted{{ end }}
+    playsinline preload="{{ $preload }}"
+    {{- with $poster }} poster="{{ . | safeURL }}"{{ end }}
+    {{- with $alt }} aria-label="{{ . }}"{{ end }}
+    {{- with .Get "width" }} width="{{ . }}"{{ end }}
+    {{- with .Get "height" }} height="{{ . }}"{{ end }}>
+    {{- range $sources }}
+    <source src="{{ .url | safeURL }}" type="{{ .type }}">
+    {{- end }}
+    {{ i18n "custom_video_unsupported" }}
+  </video>
+  {{- with $caption }}
+  <figcaption>{{ . }}</figcaption>
+  {{- end }}
+</figure>

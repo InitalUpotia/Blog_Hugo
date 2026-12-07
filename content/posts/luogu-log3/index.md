@@ -1,15 +1,17 @@
 ---
 date: '2026-12-07T11:42:10+08:00'
 draft: true
-title: 'Luogu Log3'
+title: 'iNITAL 的后 OIer 生活：Luogu Log3'
 author: 'iNITAL'
 tags: []
-# columns: ['iNITAL 的垃圾站']
+columns: ['iNITAL 的后 OIer 生活']
 # cover:
-#   image: "cover.webp"
+#   image: "cover.webm"
 #   alt: ""
 #   caption: ""
 ---
+
+![](cover.webm)
 
 ## [P18194 [Kobe OI Round 1] 密码](https://www.luogu.com.cn/problem/P18194)
 

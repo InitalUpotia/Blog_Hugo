@@ -86,3 +86,13 @@
     other: "共收录 {{ .Count }} 篇文章"
 - id: custom_page_loading
   translation: "加载中..."
+- id: custom_video_unsupported
+  translation: "你的浏览器不支持视频播放。"
+- id: custom_groups_count
+  translation: "共 {{ .Count }} 个标签组"
+- id: custom_group_tags
+  translation: "包含标签"
+- id: custom_ungrouped_tags
+  translation: "未分组"
+- id: custom_groups_title
+  translation: "标签组"

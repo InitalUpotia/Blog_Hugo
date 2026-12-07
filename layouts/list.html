@@ -10,6 +10,18 @@
   {{- $postCount = len (where site.RegularPages "Section" "posts") -}}
 {{- end -}}
 
+{{- $isGroupTerm := eq .Type "groups" -}}
+{{- $groupData := false -}}
+{{- $tagTerms := dict -}}
+{{- if $isGroupTerm -}}
+  {{- range $tagName, $term := site.Taxonomies.tags -}}
+    {{- $tagTerms = merge $tagTerms (dict (lower $tagName) $term) -}}
+  {{- end -}}
+  {{- with where hugo.Data.tag_groups "name" .Title -}}
+    {{- $groupData = index . 0 -}}
+  {{- end -}}
+{{- end -}}
+
 {{- if not .IsHome | and .Title }}
 <header class="page-header">
   {{- partial "breadcrumbs.html" . }}
@@ -29,7 +41,9 @@
       {{- end }}
       {{- end }}
     </span>
-    {{- if ge $postCount 0 }}
+    {{- if $isGroupTerm }}
+    <span class="page-header-count">{{ i18n "custom_posts_count" (dict "Count" (len .Pages)) }}</span>
+    {{- else if ge $postCount 0 }}
     <span class="page-header-count">{{ i18n "custom_posts_count" (dict "Count" $postCount) }}</span>
     {{- end }}
   </h1>
@@ -39,6 +53,21 @@
   </div>
   {{- end }}
 </header>
+{{- end }}
+
+{{- if and $isGroupTerm $groupData }}
+<div class="tag-group-meta">
+  <span class="tag-group-label">{{ i18n "custom_group_tags" }}</span>
+  <ul class="terms-tags">
+    {{- range $tag := $groupData.tags -}}
+      {{- with index $tagTerms (lower $tag) -}}
+      <li>
+        <a href="{{ .Page.RelPermalink }}">{{ .Page.LinkTitle }} <sup><strong><sup>{{ .Count }}</sup></strong></sup></a>
+      </li>
+      {{- end -}}
+    {{- end -}}
+  </ul>
+</div>
 {{- end }}
 
 {{- if .Content }}
@@ -55,7 +84,9 @@
 
 {{- $pages := union .RegularPages .Sections }}
 
-{{- if .IsHome }}
+{{- if $isGroupTerm }}
+{{- $pages = sort .Pages "Date" "desc" }}
+{{- else if .IsHome }}
 {{- $pages = where site.RegularPages "Type" "in" site.Params.mainSections }}
 {{- $pages = where $pages "Params.hiddenInHomeList" "!=" "true"  }}
 {{- else if .Params.sortBy }}

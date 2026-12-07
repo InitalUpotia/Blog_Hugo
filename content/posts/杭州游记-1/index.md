@@ -4,6 +4,7 @@ draft: false
 title: '杭州游记-1'
 author: 'iNITAL'
 tags: ['ACGN','游记','历史']
+groups: ["ACGN", "生活", "人文历史"]
 cover:
     image: "xh-1.webp"
     alt: "A sample cover image"
