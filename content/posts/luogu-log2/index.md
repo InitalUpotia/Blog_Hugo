@@ -1,15 +1,15 @@
 ---
-date: '2026-12-02T14:48:36+08:00'
-draft: true
-title: 'Luogu Log2'
+date: '2026-12-07T12:59:36+08:00'
+draft: false
+title: 'iNITAL 的后 OIer 生活：Luogu Log2'
 author: 'iNITAL'
 math: true
 tags: ['洛谷','算法','STL','背包','组合数','数位 dp','位运算','线性代数','矩阵快速幂','高斯消元']
-# columns: ['iNITAL 的垃圾站']
-# cover:
-#   image: "cover.webp"
-#   alt: ""
-#   caption: ""
+columns: ['iNITAL 的后 OIer 生活']
+cover:
+  image: "cover.webp"
+  alt: ""
+  caption: "~ 不知道写些什么好呢 ~"
 ---
 
 ## [P2366 yyy2015c01 的 IDE 之 Watches](https://www.luogu.com.cn/problem/P2366)
@@ -127,3 +127,28 @@ for (const auto& i : mp)
 
 觉得这个题目不至于`提高`吧？
 
+## [P2455 [SDOI2006] 线性方程组](https://www.luogu.com.cn/problem/P2455)
+
+一开始觉得不就是之前那个模板，加上无穷解和无解的判断嘛~
+
+然后发现，之前手搓的代码不严谨的地方太多了，补丁打到烦死，所以后来还是参考题解里比较稳定的思路写的。
+
+调了好久之后，就出现了这么一张神奇的图：
+
+![alt text](image.webp "~ 两个点 WA，但是 100pts？ ~")
+
+然后又看了下讨论区：
+
+![alt text](image1.webp "~ 什么叫 hack 了 11 篇题解 ~")
+
+然后顿时觉得这道题不简单了。
+
+改了半天后发现，不是怎么还有那么多特殊情况啊啊啊啊
+
+累了，不想改了，就这样吧。
+
+也是终于过了，注意到括号嵌套关系写错了，以至于无数解会错判。
+
+也是终于 AC 了。
+
+那么，log2 也就此告一段落了~
