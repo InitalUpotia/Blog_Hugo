@@ -1714,3 +1714,122 @@ body.bg-viewer-open {
 .tag-group-meta .terms-tags {
   margin: 0;
 }
+
+/* ============================================
+   正文折叠框：玻璃卡片 + 原生 details
+   ============================================ */
+.fold-box {
+  margin: 1.25rem 0;
+  padding: 0 1rem;
+
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
+
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+
+.fold-box::details-content {
+  transition:
+    height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    content-visibility 0.3s allow-discrete;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold-box::details-content {
+    transition: none;
+  }
+}
+
+.fold-box > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  margin: 0 -1rem;
+  padding: 0.7rem 1rem;
+  min-height: 44px;
+  box-sizing: border-box;
+
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.fold-box > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold-box > summary::after {
+  content: "+";
+  flex: 0 0 auto;
+  color: var(--secondary);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.fold-box[open] > summary::after {
+  content: "−";
+}
+
+.fold-box > summary:hover {
+  color: var(--secondary);
+}
+
+.fold-box > summary:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: -2px;
+  border-radius: var(--radius);
+}
+
+.fold-box-content {
+  padding: 0.2rem 0 0.8rem;
+}
+
+.fold-box-content > :first-child {
+  margin-top: 0;
+}
+
+.fold-box-content > :last-child {
+  margin-bottom: 0;
+}
+
+.post-content p:has(> .fold-box) {
+  margin: 0;
+  text-indent: 0;
+}
+
+@media (max-width: 768px) {
+  .fold-box {
+    -webkit-backdrop-filter: blur(2px) saturate(160%);
+    backdrop-filter: blur(2px) saturate(160%);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .fold-box {
+    background: var(--fb-glass) !important;
+  }
+}
+
+/* ============================================
+   指定段落取消首行缩进
+   ============================================ */
+.post-content .no-indent,
+.post-content .no-indent p,
+.post-content .no-indent li p {
+  text-indent: 0;
+}
+
+.post-content .no-indent {
+  margin: 0.5em 0;
+}
+
+/* 折叠框内部默认不首行缩进，避免嵌套 noindent */
+.fold-box-content p {
+  text-indent: 0;
+}

@@ -1,0 +1,11 @@
+{{- $summary := .Get "summary" -}}
+{{- if not $summary -}}
+  {{- warnf "collapse: 缺少 summary 参数（%s）" .Position -}}
+{{- end -}}
+{{- $open := eq (lower (printf "%v" (.Get "openByDefault"))) "true" -}}
+<details class="fold-box"{{ if $open }} open{{ end }}>
+  <summary markdown="span">{{ $summary | markdownify }}</summary>
+  <div class="fold-box-content">
+    {{- .Inner | markdownify -}}
+  </div>
+</details>

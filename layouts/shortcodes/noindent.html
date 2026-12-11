@@ -1,0 +1,8 @@
+{{- /* 取消指定段落的首行缩进。用法：
+       {{< noindent >}}
+       这段文字不缩进。
+       {{< /noindent >}}
+*/ -}}
+<div class="no-indent">
+  {{- .Inner | markdownify -}}
+</div>

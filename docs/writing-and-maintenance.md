@@ -1,7 +1,7 @@
 # 博客写作与维护手册
 
 > 本文件放在 `docs/` 下，不参与 Hugo 站点构建。
-> 最后核对时间：2026-12-07。
+> 最后核对时间：2026-12-11。
 > 目标：让作者本人和其他 AI 在尽量少的上下文下，快速理解站点结构、写作流程和不可随意改动的部分。
 
 ---
@@ -551,6 +551,80 @@ data/tag_groups.yaml
 - 英文译文目前使用中文标签组；翻译标签后要同步考虑英文组名
 - 不要把嵌套对象直接写进 `tags`
 
+### 4.9 正文折叠框
+
+项目覆盖了 PaperMod 的 `collapse` 短代码，仍然使用原生 `<details>`，但输出带玻璃样式的 `.fold-box` 容器：
+
+````markdown
+{{< collapse summary="点击展开代码" >}}
+
+```python
+print("hello")
+```
+
+公式：$E = mc^2$
+
+{{< /collapse >}}
+````
+
+默认展开：
+
+```markdown
+{{< collapse summary="默认展开" openByDefault=true >}}
+内容
+{{< /collapse >}}
+```
+
+特性：
+
+- 无 JavaScript，原生折叠
+- `summary` 支持 Markdown
+- 内部支持 Markdown、代码块、图片、公式
+- 关闭状态内容仍在 HTML 中，搜索和 SEO 可见
+- 玻璃卡片样式：`.fold-box` 在 `assets/css/extended/custom.css`
+- 展开/收起高度使用约 0.3s 缓动，支持 `prefers-reduced-motion`
+- 关闭时上下留白对称；内容区底部留白单独处理
+- 使用 `+ / −` 替代默认三角标记
+- 关闭状态和展开状态都保留原生键盘操作
+- 如果以后需要“互斥展开”或记忆状态，再考虑 JavaScript
+
+短代码来自项目覆盖：
+
+```text
+layouts/shortcodes/collapse.html
+```
+
+不要在正文里直接写裸 `<details>`，当前 Goldmark 的 `unsafe` 没有开启。
+
+### 4.10 取消指定段落的首行缩进
+
+全局规则是 `.post-content p { text-indent: 2em; }`。如果某一段不想缩进，用 `noindent` 短代码包起来：
+
+```markdown
+{{< noindent >}}
+这段文字不缩进，可以继续使用 **Markdown**、公式和链接。
+{{< /noindent >}}
+```
+
+对应的样式是：
+
+```css
+.post-content .no-indent,
+.post-content .no-indent p {
+  text-indent: 0;
+}
+```
+
+适用场景：
+
+- 图片说明、步骤说明、提示语
+- 代码/公式前后的短说明
+- 不希望被首行缩进破坏对齐的段落
+
+不要用它包整篇文章，普通正文仍然保持默认缩进。
+
+注意：不要把 `noindent` 嵌套在 `collapse` 里面。`collapse` 内部的 `.Inner | markdownify` 不会保留嵌套短代码生成的块级 HTML，内容会丢失。折叠框内容已经默认不缩进，不需要再套 `noindent`。
+
 ---
 
 ## 5. 评论、阅读量与外部服务
@@ -729,6 +803,7 @@ Waline path：两边都是 /posts/foo/
 | `layouts/shortcodes/` | 内联的 Bilibili/网易云短代码 |
 | `layouts/shortcodes/video.html` | webm/mp4/mkv 视频短代码 |
 | `layouts/shortcodes/section-link.html` | 本篇章节引用，文章内平滑滚动 |
+| `layouts/shortcodes/noindent.html` | 指定段落取消首行缩进 |
 | `layouts/_default/_markup/render-image.html` | 正文图片懒加载和图注 |
 | `i18n/zh.yaml`、`i18n/en.yaml` | 自定义 UI 文案 |
 | `assets/css/extended/custom.css` | 全站视觉定制 |

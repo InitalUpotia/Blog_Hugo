@@ -80,4 +80,17 @@ flowchart LR
 
 {{< bilibili "BV1uhYueJErx" >}}
 
+## 折叠框
+
+{{< collapse summary="点击展开代码" >}}
+
+```python
+print("hello")
+```
+
+公式：$E = mc^2$
+
+{{< /collapse >}}
+
+
 [^1]: 定义脚注
