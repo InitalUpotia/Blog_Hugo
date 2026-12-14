@@ -3,9 +3,19 @@
   {{- warnf "collapse: 缺少 summary 参数（%s）" .Position -}}
 {{- end -}}
 {{- $open := eq (lower (printf "%v" (.Get "openByDefault"))) "true" -}}
+{{- $inner := .Inner -}}
+{{- $mathPattern := `\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$\n]+\$` -}}
+{{- $mathMatches := findRE $mathPattern $inner -}}
+{{- range $i, $match := $mathMatches -}}
+  {{- $inner = replace $inner $match (printf "MATHPLACEHOLDER%04d" $i) -}}
+{{- end -}}
+{{- $rendered := $inner | markdownify -}}
+{{- range $i, $match := $mathMatches -}}
+  {{- $rendered = replace $rendered (printf "MATHPLACEHOLDER%04d" $i) (htmlEscape $match) -}}
+{{- end -}}
 <details class="fold-box"{{ if $open }} open{{ end }}>
   <summary markdown="span">{{ $summary | markdownify }}</summary>
   <div class="fold-box-content">
-    {{- .Inner | markdownify -}}
+    {{- $rendered | safeHTML -}}
   </div>
 </details>
