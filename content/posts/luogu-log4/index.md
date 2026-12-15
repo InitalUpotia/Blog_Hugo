@@ -213,3 +213,40 @@ $$
 ## 其他
 
 持续更新中~（未完待续）
+
+### [P1102 A-B 数对](https://www.luogu.com.cn/problem/P1102)
+
+历史遗留问题，当时是用了双指针，92pts。
+
+这次直接上了`map`，不过本质上就是个二分，只是`map`自带 $\log n$ 级别的查找而已。
+
+不过交上去还是 92pts。
+
+后来明白了，实际上两种做法都栽在同一个地方——`sum`要用`long long`。
+
+真的，就是当你觉得某些数据要用`long long`的时候，那么其他数据，不管大小，就一并用`long long`好了，谁知道考虑的时候有没有疏忽呢！
+
+### [P1678 烦恼的高考志愿](https://www.luogu.com.cn/problem/P1678)
+
+同样是二分的模板题，不过这次用`lower_bound`解决了。
+
+真的不是很想手搓二分，那个真的很容易写错。
+
+### [P1182 数列分段 Section II](https://www.luogu.com.cn/problem/P1182)
+
+依旧二分模板，不过这次没有那么轻松用 STL 水过去了，老老实实手打了一遍。
+
+以后还是固定这个样式吧：
+
+{{< collapse summary="~ 二分模板 ~" >}}
+
+```c++
+while (l <= r){
+    long long mid = (l + r) >> 1;
+    if (check(mid)) r = mid - 1;
+    else l = mid + 1;
+}
+cout << r + 1 << "\n";
+```
+
+{{< /collapse >}}
