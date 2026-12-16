@@ -4,8 +4,8 @@ draft: false
 title: 'iNITAL 的后 OIer 生活：Luogu Log4'
 author: 'iNITAL'
 math: true
-tags: ['洛谷','算法','蓝桥杯','二分','贪心','前缀和','数学','图','__int128']
-groups: ["技术"]
+tags: ['洛谷','算法','蓝桥杯','二分','贪心','前缀和','数学','区间 DP','图','__int128']
+groups: ["算法"]
 columns: ['iNITAL 的后 OIer 生活']
 cover:
   image: "cover.webp"
@@ -250,3 +250,13 @@ cout << r + 1 << "\n";
 ```
 
 {{< /collapse >}}
+
+### [P3743 小鸟的设备](https://www.luogu.com.cn/problem/P3743)
+
+还是需要手搓的二分，不过这次设计浮点数。
+
+这题卡精度真就很恶心，反复改了好几次精度提交才给我过的。
+
+### [P1043 [NOIP 2003 普及组] 数字游戏](https://www.luogu.com.cn/problem/P1043)
+
+复习了下之前的区间 dp + 前缀和的组合，不过依旧是记忆化搜索。

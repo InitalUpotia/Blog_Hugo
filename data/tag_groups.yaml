@@ -1,28 +1,28 @@
-- name: 技术
+- name: 算法
   tags:
-    - 技术
-    - Linux
+    
     - 算法
     - STL
     - 洛谷
+    - 蓝桥杯
     - 模拟
     - 哈希
     - 亦或
-    - 背包
     - 组合数
-    - 数位 dp
+    - 背包
+    - 数位 DP
+    - 树形 DP
+    - 区间 DP
     - 位运算
     - 线性代数
     - 矩阵快速幂
     - 高斯消元
-    - 硬件
-    - ThinkPad
-    - Windows 平板
-    - Windows on ARM
-    - CPU-Z 天梯榜
-    - CRT
-    - 黑苹果
-    - midi
+    - 前缀和
+    - 二分
+    - __int128
+    - 贪心
+    - 图
+    
 
 - name: 学习
   tags:
@@ -40,6 +40,18 @@
     - 生活
     - 怀旧
     - 捡漏
+
+- name: 硬件
+  tags:
+    - Linux
+    - 硬件
+    - ThinkPad
+    - Windows 平板
+    - Windows on ARM
+    - CPU-Z 天梯榜
+    - CRT
+    - 黑苹果
+    - midi
 
 - name: ACGN
   tags:

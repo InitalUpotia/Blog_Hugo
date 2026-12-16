@@ -4,8 +4,8 @@ draft: false
 title: 'iNITAL 的后 OIer 生活：Luogu Log2'
 author: 'iNITAL'
 math: true
-tags: ['洛谷','算法','STL','背包','组合数','数位 dp','位运算','线性代数','矩阵快速幂','高斯消元']
-groups: ["技术"]
+tags: ['洛谷','算法','STL','背包','组合数','数位 DP','位运算','线性代数','矩阵快速幂','高斯消元']
+groups: ["算法"]
 columns: ['iNITAL 的后 OIer 生活']
 cover:
   image: "cover.webp"

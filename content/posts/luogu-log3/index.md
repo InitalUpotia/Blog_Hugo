@@ -5,7 +5,7 @@ math: true
 title: 'iNITAL 的后 OIer 生活：Luogu Log3'
 author: 'iNITAL'
 tags: ['洛谷','算法','前缀和','数学','树形 DP','区间 DP','__int128']
-groups: ["技术"]
+groups: ["算法"]
 columns: ['iNITAL 的后 OIer 生活']
 cover:
   image: "cover.webp"
