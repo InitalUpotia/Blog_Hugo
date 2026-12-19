@@ -700,6 +700,40 @@ body::after {
   color: var(--secondary);
 }
 
+/* 随机文章：位于日夜切换和查看背景图之间的骰子按钮 */
+.random-post-toggle {
+  padding: 0 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  line-height: inherit;
+}
+
+.random-post-toggle:hover {
+  color: var(--secondary);
+}
+
+.random-post-toggle svg {
+  transition: transform 0.2s ease;
+}
+
+.random-post-toggle:hover svg {
+  transform: rotate(-12deg) scale(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .random-post-toggle svg {
+    transition: none;
+  }
+
+  .random-post-toggle:hover svg {
+    transform: none;
+  }
+}
+
 .bg-view-toggle[hidden] {
   display: none;
 }
@@ -1832,4 +1866,358 @@ body.bg-viewer-open {
 /* 折叠框内部默认不首行缩进，避免嵌套 noindent */
 .fold-box-content p {
   text-indent: 0;
+}
+
+/* ============================================
+   正文图片响应式与原图灯箱
+   ============================================ */
+.post-content img.lightbox-image {
+  height: auto;
+  cursor: zoom-in;
+}
+
+.image-lightbox {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  inset: 0;
+  z-index: 2500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.94);
+  cursor: zoom-out;
+  overscroll-behavior: contain;
+  touch-action: none;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.image-lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.image-lightbox-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 94vw;
+  transform: scale(0.985);
+  transition: transform 0.25s ease;
+}
+
+.image-lightbox.is-open .image-lightbox-inner {
+  transform: scale(1);
+}
+
+.image-lightbox-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 92vw;
+  max-height: 84vh;
+  object-fit: contain;
+  border-radius: var(--radius);
+  background: #000;
+}
+
+.image-lightbox-caption {
+  max-width: 90vw;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+}
+
+.image-lightbox-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+  animation: bg-viewer-hint-fade 3s ease forwards;
+}
+
+body.image-lightbox-open {
+  overflow: hidden;
+}
+
+@media (max-width: 600px) {
+  .image-lightbox-img {
+    max-height: 76vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-lightbox,
+  .image-lightbox-inner {
+    transition: none;
+  }
+
+  .image-lightbox-inner {
+    transform: none;
+  }
+
+  .image-lightbox-hint {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* ============================================
+   文章底部：相关文章
+   ============================================ */
+.related-posts {
+  margin: 2rem 0 1.25rem;
+}
+
+.related-posts-title {
+  margin: 0 0 0.8rem;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+.related-posts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.related-post-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.85rem 1rem;
+  color: var(--primary);
+  text-decoration: none;
+
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
+
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease,
+              transform 0.2s ease, border-color 0.2s ease;
+}
+
+.related-post-card:hover {
+  background: var(--glass-bg-hover);
+  border-color: var(--tertiary);
+  box-shadow: var(--glass-shadow-hover);
+  transform: translateY(-2px);
+}
+
+.related-post-title {
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.related-post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.75rem;
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.related-post-column {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+@media (max-width: 700px) {
+  .related-posts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .related-post-card {
+    background: var(--fb-glass) !important;
+  }
+}
+
+.tag-group-description {
+  margin: -0.2rem 0 0.8rem;
+  color: var(--secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.column-description {
+  margin-top: 0.35rem;
+  color: var(--secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* ============================================
+   阅读进度条：底部细渐变条，区别于顶部加载条
+   ============================================ */
+.reading-progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  bottom: env(safe-area-inset-bottom, 0px);
+  z-index: 900;
+  height: 2px;
+  pointer-events: none;
+  background: rgba(128, 128, 128, 0.18);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.reading-progress.is-visible {
+  opacity: 1;
+}
+
+.reading-progress-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.1s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress,
+  .reading-progress-bar {
+    transition: none;
+  }
+}
+
+@media print {
+  .reading-progress {
+    display: none !important;
+  }
+}
+
+/* ============================================
+   专栏内上一篇 / 下一篇
+   ============================================ */
+.column-nav {
+  margin-bottom: 10px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+
+.column-nav-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.7rem 0.8rem 0;
+  color: var(--secondary);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.column-nav-meta a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.column-nav-meta a:hover {
+  color: var(--secondary);
+}
+
+.column-nav .paginav {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .column-nav {
+    background: var(--fb-glass) !important;
+  }
+}
+
+/* ============================================
+   首页置顶 / 精选
+   卡片完全复用普通文章列表卡片，仅叠加左上角标识
+   ============================================ */
+.home-special {
+  margin: 0 0 var(--gap);
+}
+
+.home-special-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.home-special-list .post-entry {
+  margin-bottom: 0;
+}
+
+.list-card-badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 11; /* 高于 .entry-link 的 10，避免被整卡链接遮挡 */
+  padding: 2px 9px;
+  color: var(--theme);
+  background: var(--primary);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+  pointer-events: none;
+}
+
+.list-card-badge-featured {
+  background: var(--secondary);
+}
+
+/* 无封面时，或桌面端图片在右（文字在左）时，标识会落在文字区上方 */
+.list-card.has-badge:not(.has-cover) .column-info,
+.list-card.has-badge.reverse.has-cover .column-info {
+  padding-top: 2.75rem;
+}
+
+@media (max-width: 600px) {
+  /* 移动端统一为上下布局：有封面时标识在封面上，不再需要额外留白 */
+  .list-card.has-badge.reverse.has-cover .column-info {
+    padding-top: 16px;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .list-card-badge {
+    background: var(--primary);
+  }
 }

@@ -1,6 +1,7 @@
 ---
 date: '2026-11-23T23:07:28+08:00'
 title: 'iNITAL 的垃圾站'
+description: "ThinkPad、Windows 平板、复古电脑和各种电子垃圾的折腾记录。"
 author: 'iNITAL'
 # cover:
 #     image: "cover.webp"

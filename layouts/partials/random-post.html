@@ -1,0 +1,39 @@
+<script>
+(function () {
+  var links = document.querySelectorAll('.random-post-link');
+  if (!links.length) return;
+
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest ? event.target.closest('.random-post-link') : null;
+    if (!link) return;
+
+    event.preventDefault();
+
+    var pages = [];
+    try {
+      pages = JSON.parse(link.getAttribute('data-random-posts') || '[]');
+    } catch (e) {}
+    if (!pages.length) return;
+
+    var current = location.pathname;
+    var candidates = pages.filter(function (url) {
+      try {
+        return new URL(url, location.href).pathname !== current;
+      } catch (e) {
+        return true;
+      }
+    });
+    if (!candidates.length) candidates = pages;
+
+    var target = candidates[Math.floor(Math.random() * candidates.length)];
+
+    // 借用页面切换脚本处理同源链接，保留淡出与顶部进度条
+    var temp = document.createElement('a');
+    temp.href = target;
+    temp.style.display = 'none';
+    document.body.appendChild(temp);
+    temp.click();
+    temp.remove();
+  }, false);
+})();
+</script>

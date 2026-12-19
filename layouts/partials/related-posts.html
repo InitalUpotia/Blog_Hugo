@@ -1,0 +1,19 @@
+{{- $related := first 4 (site.RegularPages.Related .) -}}
+{{- with $related }}
+<section class="related-posts" aria-labelledby="related-posts-title">
+  <h2 id="related-posts-title" class="related-posts-title">{{ i18n "custom_related_posts" }}</h2>
+  <div class="related-posts-grid">
+    {{- range . }}
+    <a class="related-post-card" href="{{ .RelPermalink }}">
+      <span class="related-post-title">{{ .LinkTitle }}</span>
+      <span class="related-post-meta">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format ":date_medium" }}</time>
+        {{- with .Params.columns }}
+        <span class="related-post-column">{{ delimit . " · " }}</span>
+        {{- end }}
+      </span>
+    </a>
+    {{- end }}
+  </div>
+</section>
+{{- end }}

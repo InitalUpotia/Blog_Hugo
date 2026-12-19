@@ -1,0 +1,51 @@
+<div id="reading-progress" class="reading-progress" aria-hidden="true">
+  <span class="reading-progress-bar"></span>
+</div>
+
+<script>
+(function () {
+  var bar = document.getElementById('reading-progress');
+  var content = document.querySelector('.post-content');
+  if (!bar || !content) return;
+
+  var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
+  var ticking = false;
+
+  function update() {
+    var rect = content.getBoundingClientRect();
+    var viewport = window.innerHeight || document.documentElement.clientHeight;
+    var start = rect.top + window.scrollY;
+    var end = rect.bottom + window.scrollY - viewport;
+    var progress;
+
+    if (end <= start) {
+      progress = window.scrollY >= start ? 1 : 0;
+    } else {
+      progress = (window.scrollY - start) / (end - start);
+    }
+
+    progress = Math.max(0, Math.min(1, progress));
+    bar.querySelector('.reading-progress-bar').style.transform = 'scaleX(' + progress + ')';
+    bar.classList.add('is-visible');
+  }
+
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    raf(function () {
+      update();
+      ticking = false;
+    });
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  window.addEventListener('load', update);
+
+  Array.prototype.forEach.call(content.querySelectorAll('img'), function (img) {
+    img.addEventListener('load', update);
+  });
+
+  update();
+})();
+</script>

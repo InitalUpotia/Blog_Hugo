@@ -1,0 +1,121 @@
+{{- $lightboxClose := i18n "custom_image_close" -}}
+{{- $lightboxHint := i18n "custom_bg_hint" -}}
+<div id="image-lightbox" class="image-lightbox" role="dialog" aria-modal="true"
+     aria-label="{{ $lightboxClose }}" aria-hidden="true" tabindex="-1"
+     data-label="{{ i18n "custom_view_original" }}">
+  <div class="image-lightbox-inner">
+    <img class="image-lightbox-img" alt="">
+    <div class="image-lightbox-caption" hidden></div>
+  </div>
+  <div class="image-lightbox-hint" aria-hidden="true">{{ $lightboxHint }}</div>
+</div>
+
+<script>
+(function () {
+  var viewer = document.getElementById('image-lightbox');
+  if (!viewer) return;
+
+  var image = viewer.querySelector('.image-lightbox-img');
+  var caption = viewer.querySelector('.image-lightbox-caption');
+  var hint = viewer.querySelector('.image-lightbox-hint');
+  var label = viewer.getAttribute('data-label') || '';
+  var lastFocus = null;
+
+  function isOpen() {
+    return viewer.classList.contains('is-open');
+  }
+
+  function open(el) {
+    if (isOpen()) return;
+
+    var src = el.getAttribute('data-lightbox-src') || el.currentSrc || el.src;
+    if (!src) return;
+
+    lastFocus = el;
+    image.src = src;
+    image.alt = el.alt || '';
+
+    var text = el.getAttribute('data-lightbox-caption') || '';
+    caption.textContent = text;
+    caption.hidden = !text;
+
+    viewer.classList.add('is-open');
+    viewer.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('image-lightbox-open');
+    viewer.focus();
+
+    if (hint) {
+      hint.style.animation = 'none';
+      void hint.offsetWidth;
+      hint.style.animation = '';
+    }
+  }
+
+  function close() {
+    if (!isOpen()) return;
+
+    viewer.classList.remove('is-open');
+    viewer.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('image-lightbox-open');
+
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function setup() {
+    Array.prototype.forEach.call(
+      document.querySelectorAll('img.lightbox-image, .post-single > .entry-cover img'),
+      function (el) {
+        if (el.closest('a')) return;
+
+        el.classList.add('lightbox-image');
+        if (!el.getAttribute('data-lightbox-src')) {
+          el.setAttribute('data-lightbox-src', el.getAttribute('src') || el.currentSrc || el.src);
+        }
+
+        var figure = el.closest('.entry-cover');
+        var figureCaption = figure && figure.querySelector('figcaption');
+        if (figureCaption && !el.getAttribute('data-lightbox-caption')) {
+          el.setAttribute('data-lightbox-caption', figureCaption.textContent.trim());
+        }
+
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.style.cursor = 'zoom-in';
+        if (label) {
+          el.setAttribute('aria-label', label + (el.alt ? ': ' + el.alt : ''));
+        }
+      }
+    );
+  }
+
+  document.addEventListener('click', function (event) {
+    var el = event.target.closest
+      ? event.target.closest('img.lightbox-image')
+      : null;
+    if (!el || el.closest('a')) return;
+    event.preventDefault();
+    open(el);
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && isOpen()) {
+      close();
+      return;
+    }
+
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    var el = event.target.matches && event.target.matches('img.lightbox-image')
+      ? event.target
+      : null;
+    if (!el || el.closest('a')) return;
+    event.preventDefault();
+    open(el);
+  });
+
+  viewer.addEventListener('click', close);
+  setup();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setup);
+  }
+})();
+</script>

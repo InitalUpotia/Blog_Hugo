@@ -48,6 +48,9 @@
         <a href="{{ $groupPage.RelPermalink }}">{{ $groupPage.LinkTitle }}</a>
         <span class="tag-group-count">{{ i18n "custom_posts_count" (dict "Count" (len $groupPage.Pages)) }}</span>
       </h2>
+      {{- with $group.description }}
+      <p class="tag-group-description">{{ . | markdownify }}</p>
+      {{- end }}
       <ul class="terms-tags">
         {{- range $tag := $group.tags -}}
           {{- $term := index $tagTerms (lower $tag) -}}

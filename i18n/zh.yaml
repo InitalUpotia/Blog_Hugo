@@ -96,3 +96,29 @@
   translation: "未分组"
 - id: custom_groups_title
   translation: "标签组"
+- id: custom_view_original
+  translation: "查看原图"
+- id: custom_close
+  translation: "关闭"
+- id: custom_image_close
+  translation: "原图，点击任意处或按 Esc 返回"
+- id: custom_related_posts
+  translation: "相关文章"
+- id: custom_column_nav
+  translation: "专栏导航"
+- id: custom_column_belongs
+  translation: "所属专栏"
+- id: custom_column_prev
+  translation: "上一篇"
+- id: custom_column_next
+  translation: "下一篇"
+- id: custom_pinned_posts
+  translation: "置顶文章"
+- id: custom_featured_posts
+  translation: "精选文章"
+- id: custom_pinned_badge
+  translation: "置顶"
+- id: custom_featured_badge
+  translation: "精选"
+- id: custom_random_post
+  translation: "随机文章"

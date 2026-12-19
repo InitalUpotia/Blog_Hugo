@@ -24,6 +24,19 @@ taxonomies:
   tag: tags
   tag_group: groups
 
+related:
+  includeNewer: true
+  threshold: 10
+  indices:
+    - name: columns
+      weight: 100
+    - name: keywords
+      weight: 80
+    - name: tags
+      weight: 50
+    - name: groups
+      weight: 50
+
 markup:
   goldmark:
     parser:

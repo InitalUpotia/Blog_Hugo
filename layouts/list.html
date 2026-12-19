@@ -13,6 +13,15 @@
 {{- $isGroupTerm := eq .Type "groups" -}}
 {{- $groupData := false -}}
 {{- $tagTerms := dict -}}
+{{- $pinnedPages := slice -}}
+{{- $featuredPages := slice -}}
+{{- $homeBase := slice -}}
+{{- if .IsHome -}}
+  {{- $homeBase = where site.RegularPages "Type" "in" site.Params.mainSections -}}
+  {{- $homeBase = where $homeBase "Params.hiddenInHomeList" "!=" "true" -}}
+  {{- $pinnedPages = sort (where $homeBase "Params.pinned" true) "Date" "desc" -}}
+  {{- $featuredPages = sort (where (where $homeBase "Params.featured" true) "Params.pinned" "!=" true) "Date" "desc" -}}
+{{- end -}}
 {{- if $isGroupTerm -}}
   {{- range $tagName, $term := site.Taxonomies.tags -}}
     {{- $tagTerms = merge $tagTerms (dict (lower $tagName) $term) -}}
@@ -56,6 +65,9 @@
 {{- end }}
 
 {{- if and $isGroupTerm $groupData }}
+{{- with $groupData.description }}
+<p class="tag-group-description">{{ . | markdownify }}</p>
+{{- end }}
 <div class="tag-group-meta">
   <span class="tag-group-label">{{ i18n "custom_group_tags" }}</span>
   <ul class="terms-tags">
@@ -87,8 +99,9 @@
 {{- if $isGroupTerm }}
 {{- $pages = sort .Pages "Date" "desc" }}
 {{- else if .IsHome }}
-{{- $pages = where site.RegularPages "Type" "in" site.Params.mainSections }}
-{{- $pages = where $pages "Params.hiddenInHomeList" "!=" "true"  }}
+{{- $pages = $homeBase }}
+{{- $pages = where $pages "Params.pinned" "!=" true }}
+{{- $pages = where $pages "Params.featured" "!=" true }}
 {{- else if .Params.sortBy }}
 {{- $pages = where site.RegularPages "Section" "posts" }}
 {{- $pages = sort $pages .Params.sortBy (.Params.sortOrder | default "desc") }}
@@ -103,6 +116,14 @@
 {{- partial "home_info.html" . }}
 {{- end }}
 
+{{- if and .IsHome (eq $paginator.PageNumber 1) $pinnedPages }}
+{{- partial "home-special.html" (dict "pages" $pinnedPages "kind" "pinned" "title" (i18n "custom_pinned_posts")) }}
+{{- end }}
+
+{{- if and .IsHome (eq $paginator.PageNumber 1) $featuredPages }}
+{{- partial "home-special.html" (dict "pages" $featuredPages "kind" "featured" "title" (i18n "custom_featured_posts")) }}
+{{- end }}
+
 {{- $term := .Data.Term }}
 {{- range $index, $page := $paginator.Pages }}
 
@@ -115,50 +136,7 @@
 {{- $class = "post-entry tag-entry" }}
 {{- end }}
 
-{{- $isHidden := (.Param "cover.hiddenInList") | default (.Param "cover.hidden") | default false }}
-{{- $hasCover := and .Params.cover .Params.cover.image (not $isHidden) -}}
-{{- $reverse := eq (mod $index 2) 1 -}}
-<article class="{{ $class }} column-card list-card{{ if $reverse }} reverse{{ end }}">
-  {{- if $hasCover }}
-  <div class="column-cover">
-    {{- partial "cover.html" (dict "cxt" . "IsSingle" false "isHidden" $isHidden) }}
-  </div>
-  {{- end }}
-
-  <div class="column-info">
-    <header class="entry-header">
-      <h2 class="entry-hint-parent">
-        {{- .Title }}
-        {{- if .Draft }}
-        <span class="entry-hint" title="Draft">
-          <svg xmlns="http://www.w3.org/2000/svg" height="20" viewBox="0 -960 960 960" fill="currentColor">
-            <path
-              d="M160-410v-60h300v60H160Zm0-165v-60h470v60H160Zm0-165v-60h470v60H160Zm360 580v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5T862.09-380L643-160H520Zm300-263-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z" />
-          </svg>
-        </span>
-        {{- end }}
-      </h2>
-    </header>
-
-    {{- if (ne (.Param "hideSummary") true) }}
-    <div class="entry-content">
-      <p>{{ .Summary | plainify | htmlUnescape }}{{ if .Truncated }}...{{ end }}</p>
-    </div>
-    {{- end }}
-
-    {{- if not (.Param "hideMeta") }}
-    {{- $commentPath := partial "comment-path.html" . }}
-    <footer class="entry-footer">
-      {{- partial "post_meta.html" . -}}
-      {{- if eq .Section "posts" -}}
-      &nbsp;·&nbsp;<span class="list-pageview">{{ i18n "custom_pageviews" }} <span class="waline-pageview-count" data-path="{{ $commentPath }}">—</span>{{ if eq .Lang "zh" }} 次{{ end }}</span>
-      {{- end -}}
-    </footer>
-    {{- end }}
-  </div>
-
-  <a class="entry-link" aria-label="post link to {{ .Title | plainify }}" href="{{ .Permalink }}"></a>
-</article>
+{{- partial "post-card.html" (dict "page" . "index" $index "class" $class) }}
 {{- end }}
 
 {{- if gt $paginator.TotalPages 1 }}

@@ -59,6 +59,30 @@
                 </button>
                 {{- end }}
 
+                {{- $randomURLs := slice -}}
+                {{- range where .Site.RegularPages "Section" "posts" -}}
+                    {{- $randomURLs = $randomURLs | append .RelPermalink -}}
+                {{- end -}}
+                <button id="random-post-toggle" class="random-post-toggle random-post-link" type="button"
+                        data-random-posts="{{ $randomURLs | jsonify }}"
+                        title="{{ i18n "custom_random_post" }}" aria-label="{{ i18n "custom_random_post" }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                        aria-hidden="true" focusable="false">
+                        <path d="M3.8 7.3 12 11.8v9.1L3.8 16.4Z" fill="currentColor" stroke="currentColor"
+                            stroke-width="1.6" stroke-linejoin="round" />
+                        <path d="M12 11.8 20.2 7.3v9.1L12 20.9Z" fill="none" stroke="currentColor"
+                            stroke-width="1.6" stroke-linejoin="round" />
+                        <path d="M12 2.8 20.2 7.3 12 11.8 3.8 7.3Z" fill="none" stroke="currentColor"
+                            stroke-width="1.6" stroke-linejoin="round" />
+                        <circle cx="12" cy="7.3" r="1.2" fill="currentColor" />
+                        <circle cx="14.5" cy="12.7" r="1.1" fill="currentColor" />
+                        <circle cx="17.7" cy="15.5" r="1.1" fill="currentColor" />
+                        <circle cx="5.9" cy="10.7" r="1.15" fill="var(--theme)" />
+                        <circle cx="7.9" cy="14.1" r="1.15" fill="var(--theme)" />
+                        <circle cx="9.9" cy="17.5" r="1.15" fill="var(--theme)" />
+                    </svg>
+                </button>
+
                 <button id="bg-view-toggle" class="bg-view-toggle" type="button"
                         title="{{ i18n "custom_bg_view" }}" aria-label="{{ i18n "custom_bg_view" }}"
                         aria-controls="bg-viewer" aria-expanded="false">
@@ -142,3 +166,4 @@
 </header>
 
 {{- partial "background-viewer.html" . -}}
+{{- partial "random-post.html" . -}}

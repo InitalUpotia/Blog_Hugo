@@ -1,0 +1,15 @@
+{{- $pages := .pages -}}
+{{- $kind := .kind -}}
+{{- $badge := i18n "custom_pinned_badge" -}}
+{{- if ne $kind "pinned" -}}
+  {{- $badge = i18n "custom_featured_badge" -}}
+{{- end -}}
+{{- with $pages }}
+<section class="home-special home-special-{{ $kind }}" aria-label="{{ $.title }}">
+  <div class="home-special-list">
+    {{- range $index, $page := . }}
+    {{- partial "post-card.html" (dict "page" $page "index" $index "class" "post-entry" "badge" $badge "badgeKind" $kind) }}
+    {{- end }}
+  </div>
+</section>
+{{- end }}

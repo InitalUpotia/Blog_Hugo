@@ -1,6 +1,7 @@
 ---
 date: '2026-11-23T23:07:28+08:00'
 title: 'iNITAL''s Retro Station'
+description: "ThinkPad, Windows tablets, retro computers, and other hardware tinkering."
 author: 'iNITAL'
 # cover:
 #     image: "cover.webp"

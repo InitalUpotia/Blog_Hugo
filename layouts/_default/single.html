@@ -59,17 +59,29 @@
       {{- end }}
     </ul>
     {{- if (.Param "ShowPostNavLinks") }}
-    {{- partial "post_nav_links.html" . }}
+    {{- $columnNav := partial "column-nav.html" . -}}
+    {{- if $columnNav -}}
+      {{- $columnNav | safeHTML -}}
+    {{- else -}}
+      {{- partial "post_nav_links.html" . -}}
+    {{- end -}}
     {{- end }}
     {{- if (and site.Params.ShowShareButtons (ne .Params.disableShare true)) }}
     {{- partial "share_icons.html" . -}}
     {{- end }}
   </footer>
 
+  {{- if eq .Section "posts" }}
+  {{- partial "related-posts.html" . -}}
+  {{- end }}
+
   {{- if (.Param "comments") }}
   {{- partial "comments.html" . }}
   {{- end }}
 </article>
+
+{{- partial "reading-progress.html" . -}}
+{{- partial "image-lightbox.html" . -}}
 
 {{- if $tocSidebar }}
 {{- partial "toc-sidebar.html" . }}

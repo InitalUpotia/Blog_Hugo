@@ -1,6 +1,7 @@
 ---
 date: '2026-11-01T23:23:28+08:00'
 draft: false
+pinned: true
 title: 'iNITAL 的垃圾站：旧瓶装新酒，旧物遇新人——Lenovo ThinkPad T430'
 author: 'iNITAL'
 columns: ['iNITAL 的垃圾站']

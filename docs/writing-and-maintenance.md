@@ -1,7 +1,7 @@
 # 博客写作与维护手册
 
 > 本文件放在 `docs/` 下，不参与 Hugo 站点构建。
-> 最后核对时间：2026-12-11。
+> 最后核对时间：2026-12-19。
 > 目标：让作者本人和其他 AI 在尽量少的上下文下，快速理解站点结构、写作流程和不可随意改动的部分。
 
 ---
@@ -304,6 +304,11 @@ Page Bundle 内直接写文件名：
 
 - 带 `"标题"` 时输出 `<figure>` + `<figcaption>`
 - 加 `loading="lazy"` 和 `decoding="async"`
+- Page Bundle 内的图片会按原始比例生成 480 / 720 / 1080 / 1500 宽度的 WebP `srcset`
+- 同时输出原图 `width` / `height`，避免布局跳动
+- 点击正文图片打开原图灯箱，不缩放、不裁切
+- 如果图片本身在链接里，不会抢链接点击
+- 静态目录图片和远程图片不做 resize，但仍然支持灯箱
 
 视频分支：
 
@@ -313,13 +318,22 @@ Page Bundle 内直接写文件名：
 
 它**不会**：
 
-- 压缩图片
-- 生成多尺寸 `srcset`
-- 自动修正纵横比
+- 自动裁剪或改变纵横比
+- 对静态目录/远程图片做压缩
+- 对视频做转码
 
-所以正文图片仍然需要上传前手动压缩，建议单张控制在 300KB 以内。
+所以正文图片仍然建议上传前手动压缩，单张控制在 300KB 以内。
 
 封面图由 PaperMod 处理，可能生成响应式 `srcset`。
+
+灯箱文件：
+
+- 模板：`layouts/partials/image-lightbox.html`
+- 样式：`assets/css/extended/custom.css` 的 `.image-lightbox`
+- 使用方式：直接按普通 Markdown 图片写，不需要额外短代码
+- 打开/关闭与背景图查看一致：淡入淡出、点击任意处关闭、按 Esc 关闭
+- 关闭时焦点回到原图片
+- 文章页封面图也会自动接入同一个原图灯箱
 
 ### 4.1.1 GIF 替代视频（webm / mp4 / mkv）
 
@@ -496,6 +510,29 @@ Goldmark 的 `unsafe` 没有开启，原始 HTML 默认不渲染。
 
 目标标题没有固定 ID 时，也可以填 Hugo 自动生成的 ID，但以后改标题文字可能失效。
 
+### 4.7.1 跨文章链接（ref / relref）
+
+跨文章链接使用 Hugo 内置的 `relref` / `ref` 短代码，不需要额外模板或配置。推荐写法：
+
+```markdown
+[另一篇文章]({{< relref "posts/another-post" >}})
+```
+
+说明：
+
+- 路径写 `content/` 下的页面路径；Page Bundle 写目录名，不写 `index.md`
+- `relref` 输出相对链接（如 `/posts/another-post/`），站内跳转优先用它
+- `ref` 输出完整绝对 URL，适合需要绝对地址的场景
+- 链接会按当前语言解析：中文页指向中文文章，英文页指向对应英文译文
+- 以后修改 slug、permalink 或增加其他语言译文，链接会自动跟着变化；如果改的是内容目录名，仍需同步修改这里的路径
+- 目标文章不存在时构建会直接报错，能在发布前发现坏链
+
+现有文章中的跨文章链接已改用 `relref`，例如：
+
+```markdown
+[iNITAL 的垃圾站：过去的想法实现了，然后呢？——HUAWEI MateBook E 2019（中）]({{< relref "posts/HUAWEI-MateBook-E-2019-Linux" >}})
+```
+
 ### 4.8 标签组（/tags/ 分组）
 
 当前使用一层标签组，不是无限嵌套：
@@ -535,6 +572,7 @@ data/tag_groups.yaml
 
 ```yaml
 - name: 技术
+  description: "硬件、Linux 与其他技术记录。"
   tags:
     - 技术
     - Linux
@@ -543,7 +581,8 @@ data/tag_groups.yaml
 
 注意：
 
-- `data/tag_groups.yaml` 只负责“组里有哪些标签”和 `/tags/` 的展示
+- `data/tag_groups.yaml` 只负责“组里有哪些标签”、组介绍和 `/tags/` 的展示
+- 组介绍通过 `description` 字段配置，显示在 `/tags/` 分组和 `/groups/技术/`
 - 文章里的 `groups` 负责“文章属于哪个组”和 `/groups/技术/` 的文章列表
 - 两边要同步，否则会出现“标签在组里，但组页没有文章”或文章有组但标签未归档
 - `/tags/` 顶部计数只统计叶子标签，组名不算标签
@@ -770,6 +809,105 @@ Waline path：两边都是 /posts/foo/
 
 如果以后加新的全局导航脚本，注意不要重复拦截点击，也不要在 `#锚点` 上阻止默认行为。
 
+### 6.6 相关文章
+
+文章页底部使用 Hugo 原生 `Related`：
+
+- 配置在 `hugo.yaml` 的 `related` 段
+- 匹配权重：columns 100 > keywords 80 > tags 50 = groups 50
+- 最多显示 4 篇同语言文章
+- 只在 `posts` section 显示
+- 模板：`layouts/partials/related-posts.html`
+- 样式：`.related-posts` / `.related-post-card`
+- 没有相关文章时不显示空模块
+- 不跨语言推荐
+
+### 6.7 Taxonomy 描述
+
+标签组：
+
+- 在 `data/tag_groups.yaml` 的组对象里增加 `description`
+- `/tags/` 的分组标题下显示
+- `/groups/<组>/` 的标题下显示
+
+栏目：
+
+- 在 `content/columns/<专栏>/_index.md` 的 front matter 增加 `description`
+- 栏目 term 页标题下显示
+- `/columns/` 总览卡片显示摘要
+- 正文内容仍然可以写更长的介绍
+
+示例：
+
+```yaml
+title: "iNITAL 的垃圾站"
+description: "ThinkPad、Windows 平板、复古电脑和各种电子垃圾的折腾记录。"
+```
+
+不要在 description 里重复整篇正文；它应该是一两句话的摘要。
+
+### 6.8 阅读进度条
+
+文章页底部有一条 2px 渐变进度条，统计 `.post-content` 的阅读进度：
+
+- 顶部 3px 条：页面加载/切换进度
+- 底部 2px 渐变条：正文阅读进度
+- 不包含评论区、页脚等内容
+- 正文图片加载后会重新计算
+- 支持 `prefers-reduced-motion`
+- 模板：`layouts/partials/reading-progress.html`
+- 样式：`.reading-progress`
+
+### 6.9 专栏内上一篇 / 下一篇
+
+文章属于某个 `columns` 专栏时，文章底部的全局上一篇/下一篇会替换为专栏内导航：
+
+- 显示“所属专栏”和专栏链接
+- 按专栏内文章日期排序
+- 上一篇是更早的文章，下一篇是更新的文章
+- 只在专栏内有多篇文章时出现
+- 不属于专栏的文章继续使用原来的全站上一篇/下一篇
+- 中英文分别使用各自语言的专栏页面
+- 模板：`layouts/partials/column-nav.html`
+- 样式：`.column-nav`
+
+### 6.10 首页置顶 / 精选
+
+文章 front matter 控制：
+
+```yaml
+pinned: true     # 首页置顶区
+featured: true   # 首页精选区
+```
+
+行为：
+
+- 置顶区显示在首页介绍下方、普通文章列表上方
+- 精选区显示在置顶区下方
+- 置顶/精选文章不会重复出现在普通首页列表中
+- 同时设置 `pinned` 和 `featured` 时，只进入置顶区
+- 两组都按日期倒序
+- 卡片完全复用普通文章列表卡片（`layouts/partials/post-card.html`），图片左右交替、封面、摘要、元信息、阅读量均与普通列表一致
+- 唯一区别是卡片左上角叠加“置顶”或“精选”小标识（`.list-card-badge`），不改变原有卡片布局
+- 区块不显示可见标题，避免与卡片左上角标识重复；仅保留 `aria-label` 供辅助技术识别
+- 有 `cover` 的文章显示响应式封面图，没有封面则保持纯文字卡片
+- 只在首页第一页显示
+- 没有对应文章时不显示空模块
+- 不限数量；不想展示时把 front matter 改回 `false` 或删掉
+- 模板：`layouts/partials/home-special.html`、`layouts/partials/post-card.html`
+
+### 6.11 随机文章
+
+顶部导航右侧按钮区的骰子图标（位于日夜模式切换与查看背景图按钮之间）会随机打开一篇当前语言的已发布文章：
+
+- 按钮在 `layouts/partials/header.html` 中，无需在菜单里配置
+- 文章地址列表输出到按钮的 `data-random-posts`
+- 点击时由 `layouts/partials/random-post.html` 随机选择，并排除当前正在阅读的文章
+- 中英文各自只随机各自语言的文章（英文当前只有译文时数量会很少）
+- 通过临时链接触发页面切换脚本，保留淡出效果和顶部进度条
+- 没有 JavaScript 时回退到当前语言的 `/posts/` 列表页
+- 随机范围是当前语言所有 `Section` 为 `posts` 的已发布文章，不受置顶/精选影响
+
 ---
 
 ## 7. 核心文件地图
@@ -804,7 +942,14 @@ Waline path：两边都是 /posts/foo/
 | `layouts/shortcodes/video.html` | webm/mp4/mkv 视频短代码 |
 | `layouts/shortcodes/section-link.html` | 本篇章节引用，文章内平滑滚动 |
 | `layouts/shortcodes/noindent.html` | 指定段落取消首行缩进 |
-| `layouts/_default/_markup/render-image.html` | 正文图片懒加载和图注 |
+| `layouts/_default/_markup/render-image.html` | 正文图片响应式、懒加载和图注 |
+| `layouts/partials/image-lightbox.html` | 正文图片原图灯箱 |
+| `layouts/partials/related-posts.html` | 文章底部相关文章 |
+| `layouts/partials/reading-progress.html` | 底部文章阅读进度条 |
+| `layouts/partials/column-nav.html` | 专栏内上一篇/下一篇 |
+| `layouts/partials/home-special.html` | 首页置顶/精选区块 |
+| `layouts/partials/post-card.html` | 普通文章列表卡片，置顶/精选复用并叠加标识 |
+| `layouts/partials/random-post.html` | 导航栏随机文章入口的随机跳转脚本 |
 | `i18n/zh.yaml`、`i18n/en.yaml` | 自定义 UI 文案 |
 | `assets/css/extended/custom.css` | 全站视觉定制 |
 | `static/` | logo、favicon、Safari 图标等 |
@@ -849,19 +994,16 @@ hugo --gc --minify --printPathWarnings
 
 ## 9. 已知问题 / 待办
 
-> 以下是 2026-11-25 的状态，不要误认为已经修好。
+> 更新于 2026-12-19。
 
-### 9.1 英文内容还没翻完
+### 9.1 英文内容翻译
 
-这些 `.en.md` 仍包含中文，或只是占位：
+仍包含中文或未完成翻译的文件：
 
-- `content/posts/hello-world.en.md`
-- `content/about.en.md`
-- `content/guestbook.en.md`
-- `content/search.en.md`（placeholder 中文）
-- `content/columns/iNITAL 的垃圾站/_index.en.md`
-- `content/columns/不止 initIal/_index.en.md`
-- `content/posts/yoga-3-11/index.en.md`（正文中文，但 `draft: true`）
+- `content/columns/iNITAL 的垃圾站/_index.en.md`：正文段落仍为中文
+- `content/posts/yoga-3-11/index.en.md`：正文为中文，且 `draft: true`
+
+其余英文页（`about.en.md`、`guestbook.en.md`、`search.en.md`、`hello-world.en.md` 等）已确认主要为英文。
 
 处理原则：
 
@@ -869,28 +1011,7 @@ hugo --gc --minify --printPathWarnings
 - 已经上线但不完整：翻译或 `robotsNoIndex`
 - 不要为了“让英文站有内容”而保留中文正文
 
-### 9.2 英文专栏封面 404
-
-- `/en/columns/iNITAL 的垃圾站/cover.webp`
-- `/columns/iNITAL 的垃圾站/page/2/cover.webp`
-
-原因：`layouts/columns/terms.html` 的兜底相对路径以及英文 branch bundle 资源没有复制到英文输出。修专栏封面时要同时检查分页页和英文页。
-
-### 9.3 一处正文坏链
-
-`content/posts/HUAWEI-MateBook-E-2019/index.md` 中有一处链接缺少 `https://`：
-
-```text
-blog.inital.top/posts/huawei-matebook-e-2019-linux/
-```
-
-会被浏览器当成相对路径。
-
-### 9.4 正文图片偏大
-
-当前正文图片没有响应式处理，单张可能达到 1 MB 级。建议做 Markdown 图片 render hook，生成多尺寸 WebP。封面图已有 `srcset`，不要和正文图片混淆。
-
-### 9.5 搜索/分类仍按语言分开
+### 9.2 搜索/分类仍按语言分开
 
 - 搜索索引不共享
 - 标签、专栏 taxonomy 不共享
@@ -898,9 +1019,15 @@ blog.inital.top/posts/huawei-matebook-e-2019-linux/
 
 如果以后要做到“全站搜索包含中英文”，需要单独合并索引，不是改一个配置就能完成。
 
-### 9.6 测试资源
+### 9.3 测试资源
 
 `static/` 中可能有测试用图片/未使用图片。清理前先全局搜索引用，不要直接删除正在被文章引用的文件。
+
+### 9.4 已处理（保留记录）
+
+- **英文专栏封面 404**：已确认英文专栏页与分页页的封面都指向存在的 `/columns/.../cover.webp` 资源；正文图片 render hook 输出绝对 `RelPermalink`，[terms.html](D:/Blog/myblog/layouts/columns/terms.html) 的缩略图兜底也改为仅输出实际存在的资源，不再生成指向错误相对路径的图片
+- **正文坏链**：`content/posts/HUAWEI-MateBook-E-2019/index.md` 中缺少协议头的链接已补全为 `https://blog.inital.top/posts/huawei-matebook-e-2019-linux/`
+- **正文图片偏大**：已由 `layouts/_default/_markup/render-image.html` 生成响应式 WebP `srcset`，并保留原图用于灯箱
 
 ---
 
@@ -998,3 +1125,58 @@ git push
 git status --short
 git diff --stat
 ```
+
+
+---
+
+## 14. 当前进度与后续清单（2026-12-19）
+
+### 已完成并验收
+
+- 正文图片响应式缩放（保留原始比例），点击进入灯箱显示原图
+- 灯箱支持封面图，淡入淡出、点击任意处 / Esc 退出
+- 相关文章：`columns(100) > keywords(80) > tags(50) = groups(50)`，最多 4 篇
+- 标签组（`groups` taxonomy + `data/tag_groups.yaml`）及标签组描述
+- 专栏描述、专栏卡片
+- 阅读进度条（文章底部，区别于顶部加载进度条）
+- 专栏内上一篇 / 下一篇
+- 首页置顶 / 精选（front matter 控制）
+- 置顶 / 精选卡片复用普通文章卡片，仅左上角增加标识（已通过用户验收）
+- 随机文章入口（顶部导航骰子图标，位于日夜切换与背景图按钮之间，等待用户验收）
+- 页面切换淡入淡出 + 顶部进度条 + “加载中...”毛玻璃标签
+- 折叠框、公式保护、noindent、视频短代码、本篇章节引用等正文能力
+- 中英文共享评论 / 阅读量，英文仅作译文
+
+### 待用户验收
+
+- 随机文章：点击顶部导航的骰子图标，应跳转到当前语言的随机文章；重复点击应尽量切换到不同文章
+
+### 下一步
+
+- 等待用户验收随机文章功能，或提出后续需求
+
+### 已知但暂不处理
+
+- 少数英文 `.en.md` 仍是中文正文（见第 9.1 节）
+- 搜索 / taxonomy 仍按语言分开（见第 9.2 节）
+- `languageCode` 及 `.Language.LanguageDirection` 等 Hugo 弃用警告，后续可统一迁移
+
+### 最近完成的修复（2026-12-19）
+
+- 启用并文档化 Hugo 内置的 `ref` / `relref` 跨文章链接，现有两处写死 URL 已改用 `relref`
+- 修复 `HUAWEI-MateBook-E-2019` 正文中缺少 `https://` 的坏链
+- 加固英文专栏封面 / 分页封面路径，重新构建后全站本地链接与资源扫描 0 个失效
+- 清理本文档中过时的“已知问题”记录
+
+### 每次改动后的最低检查
+
+```bash
+hugo --gc --minify --printPathWarnings
+```
+
+- 中文页面 `lang="zh"`，英文页面 `lang="en"`
+- `/archives/` 与 `/en/archives/` 存在
+- 评论 / 阅读量 `data-path` 仍指向中文路径
+- 搜索页 `noindex`
+- `robots.txt`、`sitemap.xml` 存在
+- 首页无置顶/精选时普通列表不受影响

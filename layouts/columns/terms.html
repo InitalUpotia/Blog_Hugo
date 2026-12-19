@@ -38,28 +38,24 @@
         {{ end }}
     {{ end }}
 
+    {{- $imgSrc := "" -}}
+    {{- if $coverImage -}}
+        {{- if or (hasPrefix $coverImage "http://") (hasPrefix $coverImage "https://") -}}
+            {{- $imgSrc = $coverImage -}}
+        {{- else if hasPrefix $coverImage "/" -}}
+            {{- $imgSrc = $coverImage | relURL -}}
+        {{- else -}}
+            {{- $match := $targetPage.Resources.GetMatch $coverImage -}}
+            {{- if $match -}}
+                {{- $imgSrc = $match.RelPermalink -}}
+            {{- else if os.FileExists (path.Join "static" $coverImage) -}}
+                {{- $imgSrc = $coverImage | relURL -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
     <article class="post-entry column-card">
-        
-        {{ if $coverImage }}
-        {{ $imgSrc := $coverImage }}
-        
-        {{/* 👇 终极路径解析逻辑 👇 */}}
-        {{ if not (hasPrefix $coverImage "http") }}
-            {{ if hasPrefix $coverImage "/" }}
-                {{/* 如果是 / 开头的绝对路径（比如放在 static 里的） */}}
-                {{ $imgSrc = $coverImage | relURL }}
-            {{ else }}
-                {{/* 如果是相对路径（Page Bundle） */}}
-                {{ $match := $targetPage.Resources.GetMatch $coverImage }}
-                {{ if $match }}
-                    {{ $imgSrc = $match.RelPermalink }}
-                {{ else }}
-                    {{/* 兜底：如果在 page bundle 里没找到，当作 static 目录下的相对路径处理 */}}
-                    {{ $imgSrc = $coverImage | relURL }}
-                {{ end }}
-            {{ end }}
-        {{ end }}
-        
+
+        {{ if $imgSrc }}
         <div class="column-cover">
             <img src="{{ $imgSrc }}" alt="{{ i18n "custom_column_thumbnail" (dict "Title" .Page.Title) }}" loading="lazy">
         </div>
@@ -72,6 +68,9 @@
             </header>
             <div class="entry-content">
                 <p>{{ i18n "custom_column_posts" (dict "Count" .Count) }}</p>
+                {{- with .Page.Description }}
+                <p class="column-description">{{ . }}</p>
+                {{- end }}
             </div>
             <footer class="entry-footer">
                 <span class="post-meta">{{ i18n "custom_last_updated" }}: {{ $latestPage.Lastmod.Format "2006-01-02" }}</span>

@@ -96,3 +96,29 @@
   translation: "Ungrouped"
 - id: custom_groups_title
   translation: "Tag groups"
+- id: custom_view_original
+  translation: "View original image"
+- id: custom_close
+  translation: "Close"
+- id: custom_image_close
+  translation: "Original image. Click anywhere or press Esc to close."
+- id: custom_related_posts
+  translation: "Related posts"
+- id: custom_column_nav
+  translation: "Column navigation"
+- id: custom_column_belongs
+  translation: "Column"
+- id: custom_column_prev
+  translation: "Previous"
+- id: custom_column_next
+  translation: "Next"
+- id: custom_pinned_posts
+  translation: "Pinned posts"
+- id: custom_featured_posts
+  translation: "Featured posts"
+- id: custom_pinned_badge
+  translation: "Pinned"
+- id: custom_featured_badge
+  translation: "Featured"
+- id: custom_random_post
+  translation: "Random post"

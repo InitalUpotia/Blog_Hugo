@@ -12,12 +12,53 @@
   {{- end }}
 </figure>
 {{- else -}}
-{{- if .Title -}}
+  {{- $alt := .PlainText -}}
+  {{- $title := .Title -}}
+  {{- $resource := false -}}
+  {{- if not (or (hasPrefix .Destination "http://") (hasPrefix .Destination "https://") (hasPrefix .Destination "/")) -}}
+    {{- $resource = .Page.Resources.GetMatch $srcPath -}}
+  {{- end -}}
+  {{- $isProcessable := and $resource (eq $resource.ResourceType "image") (ne $resource.MediaType.SubType "svg") -}}
+  {{- $src := .Destination -}}
+  {{- $width := 0 -}}
+  {{- $height := 0 -}}
+  {{- $srcset := "" -}}
+  {{- if $isProcessable -}}
+    {{- $src = $resource.RelPermalink -}}
+    {{- $width = $resource.Width -}}
+    {{- $height = $resource.Height -}}
+    {{- $parts := slice -}}
+    {{- range $candidate := slice 480 720 1080 1500 -}}
+      {{- if le $candidate $width -}}
+        {{- $resized := $resource.Resize (printf "%dx webp q85" $candidate) -}}
+        {{- $parts = $parts | append (printf "%s %dw" $resized.RelPermalink $candidate) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if $parts -}}
+      {{- $srcset = delimit $parts ", " -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $title -}}
 <figure>
-  <img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}" loading="lazy" decoding="async">
-  <figcaption>{{ .Title }}</figcaption>
+  <img
+    src="{{ $src | safeURL }}"
+    {{- with $srcset }} srcset="{{ . }}" sizes="(min-width: 768px) 720px, calc(100vw - 2.5rem)"{{ end }}
+    {{- if gt $width 0 }} width="{{ $width }}" height="{{ $height }}"{{ end }}
+    alt="{{ $alt }}"
+    loading="lazy" decoding="async"
+    class="lightbox-image"
+    data-lightbox-src="{{ $src | safeURL }}"
+    data-lightbox-caption="{{ $title }}">
+  <figcaption>{{ $title }}</figcaption>
 </figure>
-{{- else -}}
-<img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}" loading="lazy" decoding="async">
-{{- end -}}
+  {{- else -}}
+<img
+  src="{{ $src | safeURL }}"
+  {{- with $srcset }} srcset="{{ . }}" sizes="(min-width: 768px) 720px, calc(100vw - 2.5rem)"{{ end }}
+  {{- if gt $width 0 }} width="{{ $width }}" height="{{ $height }}"{{ end }}
+  alt="{{ $alt }}"
+  loading="lazy" decoding="async"
+  class="lightbox-image"
+  data-lightbox-src="{{ $src | safeURL }}">
+  {{- end -}}
 {{- end -}}
