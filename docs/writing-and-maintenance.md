@@ -1,7 +1,7 @@
 # 博客写作与维护手册
 
 > 本文件放在 `docs/` 下，不参与 Hugo 站点构建。
-> 最后核对时间：2026-12-19。
+> 最后核对时间：2026-12-20。
 > 目标：让作者本人和其他 AI 在尽量少的上下文下，快速理解站点结构、写作流程和不可随意改动的部分。
 
 ---
@@ -765,6 +765,7 @@ Waline path：两边都是 /posts/foo/
 - 深色模式选择器是 `[data-theme="dark"]`，不要写 `.dark`
 - 不支持的浏览器有 `@supports not` 和 `--fb-glass` 兜底
 - 卡片、页脚、标签、分页、排序菜单、大纲都有玻璃样式
+- 另有一档更轻的 `--tag-glass-*`（`/tags/` 标签胶囊、归档行聚光），需要“轻一点”的玻璃时用它，不要新造参数
 
 ### 6.3 桌面大纲
 
@@ -908,6 +909,40 @@ featured: true   # 首页精选区
 - 没有 JavaScript 时回退到当前语言的 `/posts/` 列表页
 - 随机范围是当前语言所有 `Section` 为 `posts` 的已发布文章，不受置顶/精选影响
 
+### 6.12 归档页行级聚光玻璃
+
+归档页（`/archives/`、`/en/archives/`）的每一行在“鼠标所在 / 当前阅读”时浮现一块轻档玻璃，静止时不显示任何面板。
+
+- 样式：`assets/css/extended/custom.css` 的 `.archive-entry::before`
+- 脚本：`layouts/partials/archive-focus.html`，由 `layouts/partials/extend_footer.html` 引入
+- 粒度是**单条文章行**（`.archive-entry`）。不要改成整年或整月：`.archive-year` 高于视口，滚动时浏览器会重新触发 mouseenter / mouseout，整块玻璃会忽隐忽现
+- 玻璃用轻档 `--tag-glass-*`，绝对定位伪元素、`inset: -4px -12px`、`pointer-events: none`，只改 `opacity`，不改盒模型（避免悬停时布局跳动）
+- 上下只外扩 4px：相邻两行间距 10px，两行同时高亮也不会互相压住
+- `.archive-entry` 加了 `isolation: isolate`，让伪元素的 `z-index: -1` 留在本行内部
+- 桌面：`:hover` / `:focus-within` 淡入；`:hover` 限定在 `@media (hover: hover) and (pointer: fine)`，避免触屏点一下后 `:hover` 粘住
+- 触屏：脚本只在 `(hover: none)` 设备上启用，桌面端不注册任何监听
+  - 焦点线在视口高度约 42% 处（和“目标落在视口约 34% 处”的约定同一侧）
+  - 滚动过程中全部熄灭，停稳约 150ms 后点亮焦点线穿过（或距离 ≤ 12px）的那一行，类名 `.is-current`
+  - 页面顶部 / 底部没有行穿过焦点线时不点亮，不回退到第一行或最后一行
+- 只监听 `scroll` / `resize` / `orientationchange`（passive），不拦截点击，不影响页面切换脚本
+- 归档行本身是整行链接（`.entry-link` 覆盖），玻璃不拦截点击
+- 支持 `prefers-reduced-motion`（不淡入）与 `@supports not` 兜底
+- 没有 `.archive-entry` 的页面脚本直接 return
+
+### 6.13 悬停动效统一
+
+位置都在 `assets/css/extended/custom.css` 末尾。
+
+- 上下篇 `.paginav a`：主题原本没有 `transition`，悬停是瞬时变色；现在 0.2s 过渡背景 / 阴影 / 位移，悬停与 `:focus-visible` 时上浮 2px、阴影 `--glass-shadow-hover`、背景 `--glass-bg-hover`
+- 上下篇标题下划线：主题是 `.paginav span:hover:not(.title)` 瞬间加下划线；现在静止时 `text-decoration-color: transparent`，悬停淡入
+- 文章底部标签 `.post-tags a`：同一套 0.2s，额外把边框换成 `--tertiary`（标签本身有 1px 边框，不会引起布局跳动）
+- 悬停上浮时长统一 0.2s
+  - 文章 / 专栏卡片（`.post-entry`、`.first-entry`、`.column-card`、`.post-single`）从 0.3s 改为 0.2s
+  - `.searchResults li` 从主题的 `transform .25s` 改为 `transform` + `border-color` 0.2s（原来边框变色是瞬时的）
+- 原来共享的 `.post-tags a:hover, .paginav a:hover` 规则已删除，悬停态统一在文件末尾声明
+- `prefers-reduced-motion` 统一收尾块：关闭文章 / 专栏卡片、标签胶囊、相关文章、搜索结果、下拉菜单与箭头、排序菜单、桌面大纲条目、主题 `details::details-content` 的过渡，并取消上浮与箭头旋转
+- 大动效（页面切换、进度条、灯箱、背景查看器、折叠框、归档行、上下篇、标签）在各自小节里单独处理；平滑滚动两处（主题锚点、`toc-sidebar`）本身已尊重该设置
+
 ---
 
 ## 7. 核心文件地图
@@ -937,7 +972,7 @@ featured: true   # 首页精选区
 | `layouts/partials/background-viewer.html` | 全屏背景、换图 |
 | `layouts/partials/page-transition.html` | 页面淡入淡出、顶部进度条 |
 | `layouts/partials/extend_head.html` | 背景图、KaTeX、head 扩展 |
-| `layouts/partials/extend_footer.html` | 页脚统计、运行时间、Mermaid |
+| `layouts/partials/extend_footer.html` | 页脚统计、运行时间、Mermaid、归档焦点线脚本引入 |
 | `layouts/shortcodes/` | 内联的 Bilibili/网易云短代码 |
 | `layouts/shortcodes/video.html` | webm/mp4/mkv 视频短代码 |
 | `layouts/shortcodes/section-link.html` | 本篇章节引用，文章内平滑滚动 |
@@ -950,6 +985,7 @@ featured: true   # 首页精选区
 | `layouts/partials/home-special.html` | 首页置顶/精选区块 |
 | `layouts/partials/post-card.html` | 普通文章列表卡片，置顶/精选复用并叠加标识 |
 | `layouts/partials/random-post.html` | 导航栏随机文章入口的随机跳转脚本 |
+| `layouts/partials/archive-focus.html` | 归档页触屏焦点线，滚动停稳后点亮当前行 |
 | `i18n/zh.yaml`、`i18n/en.yaml` | 自定义 UI 文案 |
 | `assets/css/extended/custom.css` | 全站视觉定制 |
 | `static/` | logo、favicon、Safari 图标等 |
@@ -1129,7 +1165,7 @@ git diff --stat
 
 ---
 
-## 14. 当前进度与后续清单（2026-12-19）
+## 14. 当前进度与后续清单（2026-12-20）
 
 ### 已完成并验收
 
@@ -1146,20 +1182,39 @@ git diff --stat
 - 页面切换淡入淡出 + 顶部进度条 + “加载中...”毛玻璃标签
 - 折叠框、公式保护、noindent、视频短代码、本篇章节引用等正文能力
 - 中英文共享评论 / 阅读量，英文仅作译文
+- 归档页行级聚光玻璃（桌面 hover / 键盘 focus，触屏焦点线，轻档 `--tag-glass-*`）
+- 上下篇与文章底部标签的悬停动效（0.2s，与“相关文章”卡片一致）
+- 悬停上浮时长统一 0.2s；`prefers-reduced-motion` 统一收尾块
 
 ### 待用户验收
 
 - 随机文章：点击顶部导航的骰子图标，应跳转到当前语言的随机文章；重复点击应尽量切换到不同文章
+- 归档页触屏焦点线：真机触屏滚动停稳后，视口约 42% 处的那一行应点亮，滚动过程中应全部熄灭。本地只做了“伪造 `(hover: none)` + 重新执行内联脚本”的逻辑验证，没有在真机上跑过
+- `prefers-reduced-motion`：开启系统“减少动态效果”后，卡片、标签胶囊、相关文章、菜单应不再上浮和过渡。本地只确认规则已生效在样式表中，没有做功能性实测
 
 ### 下一步
 
-- 等待用户验收随机文章功能，或提出后续需求
+- 等待验收，或继续处理之前列出的可选项：
+  - 下拉菜单 `max-height` 展开动画（内容高度固定却会“长高”，且超过 200px 会被裁）
+  - 阅读进度条 `transition: transform 0.1s linear`（滚动驱动时略微滞后）
+  - “加载中...”标签跟整页 `load` 绑定，图片多的文章页会挂得比较久
+  - 浅 / 深色切换没有任何过渡（蒙版与玻璃层一起硬切）
+  - Waline 在浅色模式下的可读性（输入框透明、占位符与“0 字”对比度低）
 
 ### 已知但暂不处理
 
 - 少数英文 `.en.md` 仍是中文正文（见第 9.1 节）
 - 搜索 / taxonomy 仍按语言分开（见第 9.2 节）
 - `languageCode` 及 `.Language.LanguageDirection` 等 Hugo 弃用警告，后续可统一迁移
+- 中文站仍有英文标题（`Posts` / `Columns` / `Tags` / `Search` / `GuestBook`），改 `content/posts/_index.md`、`content/search.md`、`content/guestbook.md` 的 `title` 与 taxonomy 标题即可，注意不要动 `url`
+
+### 最近完成的修复（2026-12-20）
+
+- 归档页行级聚光玻璃：桌面 `:hover` / `:focus-within`，触屏焦点线（42% 视口高、停稳 150ms 后点亮），轻档 `--tag-glass-*`
+- 上下篇 `.paginav a`、文章底部标签 `.post-tags a` 补上 0.2s 悬停过渡（主题原本是瞬时变色），上下篇标题下划线改为淡入
+- 悬停上浮时长统一 0.2s：文章 / 专栏卡片 0.3s → 0.2s，`.searchResults li` 补上 `transform` + `border-color` 过渡
+- 新增 `prefers-reduced-motion` 统一收尾块，覆盖卡片、标签胶囊、相关文章、搜索结果、下拉与排序菜单、桌面大纲、主题 `details`
+- 同步本手册：新增 6.12 / 6.13 两节，补充 6.2 的轻档玻璃、7 的文件地图、14 的进度与待验收项
 
 ### 最近完成的修复（2026-12-19）
 

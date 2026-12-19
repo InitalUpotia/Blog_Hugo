@@ -1,0 +1,69 @@
+{{- /*
+  归档页触屏焦点线：滚动停稳后，点亮视口约 42% 高度处的那一条归档行。
+  桌面端不启用（由 CSS 的 :hover / :focus-within 负责）。
+  只监听 scroll / resize，不拦截点击，不影响页面切换脚本。
+*/ -}}
+<script>
+(function () {
+  var entries = document.querySelectorAll('.archive-entry');
+  if (!entries.length) return;
+
+  // 只在无 hover 的触屏设备上启用
+  if (!window.matchMedia || !window.matchMedia('(hover: none)').matches) return;
+
+  var FOCUS_RATIO = 0.42;  // 焦点线位置，和站内“目标落在视口约 34% 处”的约定同一侧
+  var GAP_TOLERANCE = 12;  // 焦点线落在行间间隙时，仍然点亮最近的一行
+  var SETTLE_MS = 150;     // 滚动停稳多久之后才点亮
+
+  var current = null;
+  var settleTimer = 0;
+
+  function clear() {
+    if (current) {
+      current.classList.remove('is-current');
+      current = null;
+    }
+  }
+
+  function update() {
+    var focusY = window.innerHeight * FOCUS_RATIO;
+    var best = null;
+    var bestDistance = Infinity;
+
+    for (var i = 0; i < entries.length; i++) {
+      var rect = entries[i].getBoundingClientRect();
+      var distance = 0;
+
+      if (focusY < rect.top) {
+        distance = rect.top - focusY;
+      } else if (focusY > rect.bottom) {
+        distance = focusY - rect.bottom;
+      }
+
+      if (distance <= GAP_TOLERANCE && distance < bestDistance) {
+        best = entries[i];
+        bestDistance = distance;
+      }
+    }
+
+    if (best === current) return;
+
+    if (current) current.classList.remove('is-current');
+    current = best;
+    if (current) current.classList.add('is-current');
+  }
+
+  function onScroll() {
+    // 滚动过程中全部熄灭，停稳后再点亮，避免动量滚动时玻璃条逐行跳动
+    clear();
+    window.clearTimeout(settleTimer);
+    settleTimer = window.setTimeout(update, SETTLE_MS);
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  window.addEventListener('orientationchange', onScroll, { passive: true });
+
+  update();
+})();
+</script>

@@ -415,10 +415,11 @@ body::before {
   box-shadow: var(--glass-shadow) !important;
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  transition: background-color 0.3s ease,
-              box-shadow 0.3s ease,
-              border-color 0.3s ease,
-              transform 0.3s ease;
+  /* 悬停上浮统一 0.2s，和标签 / 相关文章 / 上下篇 / 归档行一致 */
+  transition: background-color 0.2s ease,
+              box-shadow 0.2s ease,
+              border-color 0.2s ease,
+              transform 0.2s ease;
 }
 
 /* 悬停时更实一点，避免文字发虚 */
@@ -442,10 +443,14 @@ details.toc,
   backdrop-filter: blur(10px);
 }
 
-.post-tags a:hover,
-.paginav a:hover {
-  background: var(--glass-bg-hover) !important;
+/* 主题只给 .searchResults li 写了 transform .25s，边框变色是瞬时的；
+   这里统一到 0.2s 并把 border-color 一起纳入过渡 */
+.searchResults li {
+  transition: transform 0.2s ease,
+              border-color 0.2s ease;
 }
+
+/* 悬停态统一在文件末尾的“文章底部：上下篇 / 标签悬停动效”里声明 */
 
 /* 目录的摘要行保持透明，不要出现一条实色横带 */
 details.toc summary {
@@ -2219,5 +2224,166 @@ body.image-lightbox-open {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .list-card-badge {
     background: var(--primary);
+  }
+}
+
+/* ============================================
+   归档页：行级聚光玻璃（轻档 --tag-glass-*）
+   静止时不显示任何面板：
+   - 桌面：鼠标悬停 / 键盘 focus 时淡入
+   - 触屏：由 archive-focus.html 把焦点线所在行标记为 .is-current
+   玻璃用绝对定位伪元素，只改 opacity，不改盒模型，避免悬停时布局跳动
+   ============================================ */
+.archive-entry {
+  position: relative;
+  /* 让 ::before 的 z-index:-1 留在本行内部，不会跑到整页内容后面 */
+  isolation: isolate;
+}
+
+.archive-entry::before {
+  content: "";
+  position: absolute;
+  /* 上下只外扩 4px：相邻两行间距 10px，两行同时高亮时也不会互相压住 */
+  inset: -4px -12px;
+  z-index: -1;
+  pointer-events: none;
+
+  background: var(--tag-glass-bg-hover);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--tag-glass-shadow);
+
+  -webkit-backdrop-filter: blur(var(--tag-glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--tag-glass-blur)) saturate(160%);
+
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.archive-entry:focus-within::before,
+.archive-entry.is-current::before {
+  opacity: 1;
+}
+
+/* 只在真正有鼠标的设备上启用悬停，避免触屏点一下后 :hover 粘住 */
+@media (hover: hover) and (pointer: fine) {
+  .archive-entry:hover::before {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archive-entry::before {
+    transition: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .archive-entry::before {
+    background: var(--fb-glass) !important;
+  }
+}
+
+/* ============================================
+   文章底部：上下篇 / 标签的悬停动效
+   主题的 .paginav a、.post-tags a 都没有 transition，悬停是瞬时变色，
+   上下篇标题的下划线也是瞬间出现；这里补上和“相关文章”卡片一致的 0.2s 过渡
+   ============================================ */
+.paginav a {
+  transition: background-color 0.2s ease,
+              box-shadow 0.2s ease,
+              transform 0.2s ease;
+}
+
+.paginav a:hover,
+.paginav a:focus-visible {
+  background: var(--glass-bg-hover) !important;
+  box-shadow: var(--glass-shadow-hover);
+  transform: translateY(-2px);
+}
+
+/* 主题是 .paginav span:hover:not(.title) 瞬间加下划线，改成淡入 */
+.paginav span:not(.title) {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2rem;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.paginav span:hover:not(.title) {
+  text-decoration-color: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paginav a,
+  .paginav span:not(.title) {
+    transition: none;
+  }
+
+  .paginav a:hover,
+  .paginav a:focus-visible {
+    transform: none;
+  }
+}
+
+/* 文章底部标签：和上下篇同一套过渡，边框换成 --tertiary 提亮 */
+.post-tags a {
+  transition: background-color 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease,
+              transform 0.2s ease;
+}
+
+.post-tags a:hover,
+.post-tags a:focus-visible {
+  background: var(--glass-bg-hover) !important;
+  border-color: var(--tertiary) !important;
+  box-shadow: var(--glass-shadow-hover);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-tags a {
+    transition: none;
+  }
+
+  .post-tags a:hover,
+  .post-tags a:focus-visible {
+    transform: none;
+  }
+}
+
+/* ============================================
+   减少动态效果：统一收尾
+   大动效（页面切换、进度条、灯箱、背景查看器、折叠框、归档行、上下篇、标签）
+   已在前面的各自小节里单独处理；这里把剩下的悬停上浮 / 菜单展开 / 目录展开
+   一次性关掉，保证系统开启“减少动态效果”时整站都不再自己动
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  .post-entry,
+  .first-entry,
+  .column-card,
+  .terms-tags a,
+  .related-post-card,
+  .searchResults li,
+  .dropdown-content,
+  .arrow,
+  .sort-menu-toggle,
+  .sort-menu-panel,
+  .sort-menu-arrow,
+  #TableOfContentsSidebar a,
+  details::details-content {
+    transition: none;
+  }
+
+  .post-entry:hover,
+  .post-entry:focus-within,
+  .column-card:hover,
+  .terms-tags a:hover,
+  .related-post-card:hover,
+  .searchResults li:hover,
+  .searchResults li:focus-within,
+  .dropdown:hover .arrow {
+    transform: none;
   }
 }
