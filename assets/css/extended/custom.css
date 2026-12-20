@@ -983,21 +983,49 @@ body.bg-viewer-open {
   }
 }
 
-/* 网易云短代码：移动端不要被 520px 宽度裁掉 */
+/* ============================================
+   网易云音乐短代码：玻璃外壳
+   播放器是第三方 iframe，内部样式改不了（outchain 没有主题参数），
+   所以用站内同一套玻璃参数把它框起来，宽度由外壳统一限制
+   ============================================ */
+.netease-player {
+  /* 脚本给 iframe 设好 src 后才加 .is-ready，避免脚本失败时出现空玻璃框 */
+  display: none;
+  width: min(100%, 540px);
+  margin: 1.25rem auto;
+  padding: 8px;
+  box-sizing: border-box;
+
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
+
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+}
+
+.netease-player.is-ready {
+  display: block;
+}
+
 .netease-cloud-music-frame {
   display: block;
+  /* 宽度交给外壳；主题的 .md-content iframe{max-width:100%} 优先级更高，
+     之前会把这里的 540px 上限压掉，所以不再自己限宽 */
   width: 100% !important;
-  max-width: 540px;
+  max-width: 100%;
   border: 0;
+  border-radius: calc(var(--radius) - 4px);
 }
 
 .netease-cloud-music-frame:not([src]) {
   display: none;
 }
 
-@media (max-width: 768px) {
-  .netease-cloud-music-frame {
-    max-width: 100%;
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .netease-player {
+    background: var(--fb-glass) !important;
   }
 }
 

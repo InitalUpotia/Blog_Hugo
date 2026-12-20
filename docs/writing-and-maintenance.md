@@ -456,6 +456,16 @@ $$
 
 Bilibili 播放器已默认 `autoplay=0`。
 
+网易云播放器的外壳与行为：
+
+- 短代码输出 `.netease-player` 玻璃外壳（`--glass-bg` / `--glass-border` / `--radius` / `--glass-shadow` + `backdrop-filter`），iframe 放在里面，宽度由外壳统一限制为 `min(100%, 540px)` 并居中
+- 播放器是第三方 iframe，内部样式改不了：`music.163.com/outchain/player` 只支持 `type / id / auto / height`，没有主题参数，所以它不会跟随深浅色
+- 外壳默认 `display: none`，脚本给 iframe 设好 `src` 后才加 `.is-ready` 显示；脚本失败时不会出现空玻璃框
+- 无 JavaScript 时由短代码末尾的 `<noscript>` 链接兜底（链接在外壳外面，不会被隐藏）
+- iframe 自己加 `border-radius: calc(var(--radius) - 4px)`
+- 不要再给 `.netease-cloud-music-frame` 写 `max-width`：主题的 `.md-content iframe { max-width: 100% }` 优先级更高（类+元素 > 单类），之前就因此把 540px 上限压掉、播放器撑满正文宽度
+- 样式在 `assets/css/extended/custom.css` 的 `.netease-player` / `.netease-cloud-music-frame`
+
 ### 4.5 Markdown 扩展
 
 当前启用：
