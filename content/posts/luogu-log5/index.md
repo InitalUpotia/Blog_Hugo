@@ -3,10 +3,10 @@ date: '2026-12-20T21:20:00+08:00'
 draft: true
 title: 'Luogu Log5'
 author: 'iNITAL'
-tags: []
+tags: ['洛谷']
 # pinned: true            # 首页“置顶文章”
 # featured: true          # 首页“精选文章”
-# groups: ['技术']          # 标签组；具体映射见 data/tag_groups.yaml
+groups: ['算法']          # 标签组；具体映射见 data/tag_groups.yaml
 # columns: ['iNITAL 的垃圾站']
 # cover:
 #   image: "cover.webp"
