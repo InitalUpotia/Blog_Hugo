@@ -64,7 +64,7 @@ for (const auto& i : mp)
 
 实际上不难发现`map`的本质就是个`pair`呢。
 
-## [P2114 [NOI2014] 起床困难综合症](www.luogu.com.cn/problem/P2114)
+## [P2114 [NOI2014] 起床困难综合症](https://www.luogu.com.cn/problem/P2114)
 
 位运算的题目，远古 NOI 签到题。
 

@@ -122,3 +122,5 @@
   translation: "Featured"
 - id: custom_random_post
   translation: "Random post"
+- id: custom_collapse
+  translation: "Collapse"

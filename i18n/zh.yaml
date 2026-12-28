@@ -122,3 +122,5 @@
   translation: "精选"
 - id: custom_random_post
   translation: "随机文章"
+- id: custom_collapse
+  translation: "收起"

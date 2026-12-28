@@ -10,7 +10,7 @@ enableGitInfo: true
 enableRobotsTXT: true
 
 pagination:
-  pagerSize: 5  # 设置每页显示 5 篇文章，可根据需要调整
+  pagerSize: 6  # 设置每页显示 5 篇文章，可根据需要调整
 
 # 定义日期读取的优先级
 frontmatter:

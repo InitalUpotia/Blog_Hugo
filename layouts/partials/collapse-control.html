@@ -1,0 +1,39 @@
+<script>
+(function () {
+  var buttons = document.querySelectorAll('.fold-box-collapse');
+  if (!buttons.length) return;
+
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].hidden = false;
+  }
+
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest ? event.target.closest('.fold-box-collapse') : null;
+    if (!button) return;
+
+    var details = button.closest('details.fold-box');
+    if (!details) return;
+
+    event.preventDefault();
+    details.open = false;
+
+    var summary = details.querySelector('summary');
+    if (!summary) return;
+
+    try {
+      summary.focus({ preventScroll: true });
+    } catch (e) {
+      summary.focus();
+    }
+
+    var rect = summary.getBoundingClientRect();
+    if (rect.top < 0 || rect.bottom > window.innerHeight) {
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      summary.scrollIntoView({
+        behavior: reduced ? 'auto' : 'smooth',
+        block: 'nearest'
+      });
+    }
+  }, false);
+})();
+</script>

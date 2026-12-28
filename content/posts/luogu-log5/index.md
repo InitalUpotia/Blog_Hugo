@@ -33,7 +33,7 @@ cover:
 
 Bonus 中写了，赛后可以挑战下 $2 \leq |S| \leq 10^6$，本来就用了`lower_bound`，应该能轻松通过。
 
-### [P18389 [入门赛 #55] 拼豆的图纸](www.luogu.com.cn/problem/P18389)
+### [P18389 [入门赛 #55] 拼豆的图纸](https://www.luogu.com.cn/problem/P18389)
 
 Bonus 中说挑战不使用递推，我寻思怎么可能不递推？
 

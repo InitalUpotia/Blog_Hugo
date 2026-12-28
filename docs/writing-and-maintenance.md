@@ -626,7 +626,10 @@ print("hello")
 
 特性：
 
-- 无 JavaScript，原生折叠
+- 顶部标题使用原生 `<details>` 折叠，不依赖 JavaScript
+- 展开后在右下角显示无文字的上箭头按钮，点击即可收起；上下两个图标固定为相同宽度并右对齐，中心保持在同一铅直线上
+- 右下角按钮为渐进增强：脚本由 `layouts/partials/collapse-control.html` 提供，无 JavaScript 时按钮隐藏，顶部标题仍可正常折叠
+- 收起后焦点回到 `<summary>`；如果标题已滚出视口，会按 `prefers-reduced-motion` 选择平滑或瞬时滚回
 - `summary` 支持 Markdown
 - 内部支持 Markdown、代码块、图片、公式
 - 关闭状态内容仍在 HTML 中，搜索和 SEO 可见
@@ -996,6 +999,7 @@ featured: true   # 首页精选区
 | `layouts/partials/post-card.html` | 普通文章列表卡片，置顶/精选复用并叠加标识 |
 | `layouts/partials/random-post.html` | 导航栏随机文章入口的随机跳转脚本 |
 | `layouts/partials/archive-focus.html` | 归档页触屏焦点线，滚动停稳后点亮当前行 |
+| `layouts/partials/collapse-control.html` | 折叠框右下角收起按钮的点击处理 |
 | `i18n/zh.yaml`、`i18n/en.yaml` | 自定义 UI 文案 |
 | `assets/css/extended/custom.css` | 全站视觉定制 |
 | `static/` | logo、favicon、Safari 图标等 |

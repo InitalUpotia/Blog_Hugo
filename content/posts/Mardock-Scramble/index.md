@@ -1,6 +1,6 @@
 ---
 date: '2026-12-20T22:25:57+08:00'
-draft: false
+draft: true
 title: 'iNITAL 的放映厅：壳中少女 压缩'
 author: 'iNITAL'
 tags: ['动画','评价']
