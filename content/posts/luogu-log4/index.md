@@ -4,7 +4,7 @@ draft: false
 title: 'iNITAL 的后 OIer 生活：Luogu Log4'
 author: 'iNITAL'
 math: true
-tags: ['洛谷','算法','蓝桥杯','二分','贪心','前缀和','数学','区间 DP','图','__int128']
+tags: ['洛谷','算法','蓝桥杯','二分','贪心','前缀和','数学','组合数学','区间 DP','图','__int128']
 groups: ["算法"]
 columns: ['iNITAL 的后 OIer 生活']
 cover:
@@ -211,8 +211,6 @@ $$
 还有这次算是狠狠被`long long`教训了一回，切真体会到了什么叫“不开`long long`见祖宗”。
 
 ## 其他
-
-持续更新中~（未完待续）
 
 ### [P1102 A-B 数对](https://www.luogu.com.cn/problem/P1102)
 

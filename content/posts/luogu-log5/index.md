@@ -3,7 +3,7 @@ date: '2026-12-21T21:20:00+08:00'
 draft: false
 title: 'iNITAL 的后 OIer 生活：Luogu Log5'
 author: 'iNITAL'
-tags: ['洛谷','入门','二分','位运算','通信题','图','拓扑排序','双指针']
+tags: ['洛谷','入门','二分','位运算','通信题','图','拓扑排序','双指针','构造']
 # pinned: true            # 首页“置顶文章”
 # featured: true          # 首页“精选文章”
 groups: ['算法']          # 标签组；具体映射见 data/tag_groups.yaml
