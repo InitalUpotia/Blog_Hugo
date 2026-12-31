@@ -1,17 +1,17 @@
 ---
 date: '2027-01-01T00:00:01+08:00'
 draft: false
-title: 'Summary 2026'
+title: '2026 年度总结'
 author: 'iNITAL'
 tags: []
 pinned: true            # 首页“置顶文章”
 # featured: true          # 首页“精选文章”
-# groups: ['技术']          # 标签组；具体映射见 data/tag_groups.yaml
+groups: ['生活']          # 标签组；具体映射见 data/tag_groups.yaml
 # columns: ['iNITAL 的垃圾站']
-# cover:
-#   image: "cover.webp"
-#   alt: ""
-#   caption: ""
+cover:
+  image: "cover.webp"
+  alt: ""
+  caption: ""
 ---
 
 按照以往惯例（好吧，那个“以往”也是够遥远的了），每年的年度总结应该是在 12-31 写的。不过，也依照以往经验，12-31 绝对是写半天写不完的，那么，就从 12-23 开始一点点写起来吧。
